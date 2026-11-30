@@ -73,6 +73,14 @@
     .screen .label.used::after { content: none; }
     .borders .label { outline: 0.2mm solid #999 !important; }
   }
+  .dropzone { border: 2px dashed var(--border); border-radius: 10px; padding: 16px; text-align: center; cursor: pointer; color: var(--muted); font-size: 14px; }
+  .dropzone.over, .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .dropzone b { color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+  .chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); }
+  #tpl { min-height: 110px; }
+  .hidden { display: none !important; }
+  .fileinfo { font-size: 13px; margin: 8px 0; display:flex; justify-content:space-between; align-items:center; gap:6px; }
 </style>
 </head>
 <body>
@@ -91,8 +99,31 @@
         <button data-mode="lines">שורה = מדבקה</button>
         <button data-mode="blocks">שורה ריקה מפרידה</button>
         <button data-mode="same">אותו טקסט לכולן</button>
+        <button data-mode="excel">📊 אקסל</button>
       </div>
       <textarea id="text" placeholder="הקלידו או הדביקו כאן (למשל מאקסל)…"></textarea>
+      <div id="excelBox" class="hidden">
+        <div class="dropzone" id="drop">
+          <b>גררו לכאן קובץ אקסל</b> או לחצו לבחירה<br>(xlsx, xls, csv)
+          <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.ods,.csv" hidden>
+        </div>
+        <div class="fileinfo hidden" id="fileInfo">
+          <span id="fileName"></span>
+          <select id="sheetSel" title="גיליון"></select>
+        </div>
+        <label class="row">השורה הראשונה היא כותרות <input type="checkbox" id="hasHeader"></label>
+        <div id="fieldsBox" class="hidden">
+          <div class="hint">לחצו על עמודה כדי להוסיף אותה לתבנית:</div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="hint" style="margin-bottom:4px">תבנית המדבקה (כל שורה באקסל = מדבקה):</div>
+        <textarea id="tpl" placeholder="למשל:&#10;{שם פרטי} {שם משפחה}&#10;כיתה {כיתה}"></textarea>
+        <label class="row">השמטת שורות בתבנית כשהשדות בהן ריקים <input type="checkbox" id="dropEmpty"></label>
+        <label class="row">דילוג על שורות ריקות באקסל <input type="checkbox" id="skipBlank"></label>
+        <label class="row">רק משורה … עד שורה (אופציונלי)
+          <span style="display:flex;gap:4px"><input type="number" id="rowFrom" min="1" placeholder="מ-" style="width:60px;padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)"><input type="number" id="rowTo" min="1" placeholder="עד" style="width:60px;padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)"></span>
+        </label>
+      </div>
       <p class="hint" id="modeHint"></p>
       <label class="row">עותקים מכל מדבקה <input type="number" id="copies" min="1" max="100" value="1"></label>
       <label class="row">להתחיל ממדבקה מספר <input type="number" id="start" min="1" max="21" value="1"></label>
@@ -152,10 +183,11 @@
   <div id="previewWrap"></div>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function () {
   const DEFAULTS = {
-    mode: 'lines', text: '', copies: 1, start: 1,
+    mode: 'lines', text: '', copies: 1, start: 1, tpl: '', hasHeader: true, dropEmpty: true, skipBlank: true,
     font: 'Heebo, Arial, sans-serif', size: 16, autofit: true, bold: false, align: 'center', pad: 3,
     borders: false, offX: 0, offY: 0,
     cols: 3, rows: 7, w: 67, h: 40, top: 10, left: 6, gapX: 0, gapY: 0
@@ -166,11 +198,12 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   const $ = id => document.getElementById(id);
-  const fields = ['text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','left','gapX','gapY'];
+  const fields = ['tpl','hasHeader','dropEmpty','skipBlank','text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','left','gapX','gapY'];
   const MODE_HINTS = {
     lines: 'כל שורה היא מדבקה נפרדת. שורות ריקות מדולגות.',
     blocks: 'מדבקה יכולה להכיל כמה שורות. מפרידים בין מדבקות בשורה ריקה.',
-    same: 'הטקסט (גם כמה שורות) יודפס על כל המדבקות בדף, החל מנקודת ההתחלה.'
+    same: 'הטקסט (גם כמה שורות) יודפס על כל המדבקות בדף, החל מנקודת ההתחלה.',
+    excel: 'טוענים קובץ אקסל, וכותבים תבנית עם שמות העמודות בסוגריים מסולסלים, למשל {שם}. כל שורה באקסל תהפוך למדבקה.'
   };
 
   function loadToUI() {
@@ -180,6 +213,8 @@
     });
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
     $('modeHint').textContent = MODE_HINTS[S.mode];
+    $('text').classList.toggle('hidden', S.mode === 'excel');
+    $('excelBox').classList.toggle('hidden', S.mode !== 'excel');
   }
 
   function readUI() {
@@ -191,10 +226,128 @@
     });
   }
 
+
+  // ---------- Excel ----------
+  let book = null, sheetName = '', table = [];  // table: array of arrays (strings)
+  const rowFromEl = () => parseInt($('rowFrom').value, 10);
+  const rowToEl = () => parseInt($('rowTo').value, 10);
+
+  function colLetter(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+
+  function headers() {
+    const width = table.reduce((m, r) => Math.max(m, r.length), 0);
+    const hs = [];
+    for (let i = 0; i < width; i++) {
+      let h = S.hasHeader && table[0] ? String(table[0][i] ?? '').trim() : '';
+      if (!h) h = colLetter(i);
+      let name = h, k = 2;
+      while (hs.includes(name)) name = h + ' ' + (k++);
+      hs.push(name);
+    }
+    return hs;
+  }
+
+  function dataRows() {
+    let rows = S.hasHeader ? table.slice(1) : table.slice();
+    const from = rowFromEl(), to = rowToEl();
+    // row numbers refer to the Excel sheet row numbers
+    const offset = S.hasHeader ? 2 : 1;
+    rows = rows.map((r, i) => ({ r, n: i + offset }))
+      .filter(o => (isNaN(from) || o.n >= from) && (isNaN(to) || o.n <= to));
+    if (S.skipBlank) rows = rows.filter(o => o.r.some(v => String(v ?? '').trim() !== ''));
+    return rows.map(o => o.r);
+  }
+
+  function fillTemplate(tpl, hs, row) {
+    const lookup = {};
+    hs.forEach((h, i) => { lookup[h] = String(row[i] ?? '').trim(); lookup[colLetter(i)] = lookup[colLetter(i)] ?? String(row[i] ?? '').trim(); });
+    const lines = tpl.split('\n').map(line => {
+      let hadField = false, anyValue = false;
+      const out = line.replace(/\{([^{}]+)\}/g, (m, key) => {
+        key = key.trim();
+        if (!(key in lookup)) return m;
+        hadField = true;
+        const v = lookup[key];
+        if (v) anyValue = true;
+        return v;
+      });
+      if (S.dropEmpty && hadField && !anyValue) return null;
+      return out.replace(/[ \t]+$/, '');
+    }).filter(l => l !== null);
+    return lines.join('\n').trim();
+  }
+
+  function excelItems() {
+    if (!table.length) return [];
+    const hs = headers();
+    const tpl = S.tpl.trim() ? S.tpl : hs.map(h => '{' + h + '}').join('\n');
+    return dataRows().map(r => fillTemplate(tpl, hs, r)).filter(Boolean);
+  }
+
+  function renderChips() {
+    const box = $('chips'); box.innerHTML = '';
+    $('fieldsBox').classList.toggle('hidden', !table.length);
+    headers().forEach(h => {
+      const b = document.createElement('button');
+      b.className = 'chip'; b.type = 'button'; b.textContent = h;
+      b.addEventListener('click', () => insertField(h));
+      box.appendChild(b);
+    });
+  }
+
+  function insertField(h) {
+    const ta = $('tpl');
+    const ins = '{' + h + '}';
+    const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
+    ta.value = ta.value.slice(0, a) + ins + ta.value.slice(b);
+    ta.focus(); ta.selectionStart = ta.selectionEnd = a + ins.length;
+    onChange();
+  }
+
+  function loadSheet(name) {
+    sheetName = name;
+    const ws = book.Sheets[name];
+    table = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
+    renderChips();
+    render();
+  }
+
+  function handleFile(f) {
+    if (!f) return;
+    if (typeof XLSX === 'undefined') { alert('ספריית קריאת האקסל לא נטענה. בדקו חיבור לאינטרנט ורעננו.'); return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        book = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true, dateNF: 'dd/mm/yyyy' });
+      } catch (err) { alert('לא הצלחתי לקרוא את הקובץ: ' + err.message); return; }
+      $('fileName').textContent = '📄 ' + f.name;
+      const sel = $('sheetSel'); sel.innerHTML = '';
+      book.SheetNames.forEach(n => { const o = document.createElement('option'); o.value = o.textContent = n; sel.appendChild(o); });
+      sel.classList.toggle('hidden', book.SheetNames.length < 2);
+      $('fileInfo').classList.remove('hidden');
+      if (S.mode !== 'excel') { S.mode = 'excel'; loadToUI(); save(); }
+      loadSheet(book.SheetNames[0]);
+    };
+    reader.readAsArrayBuffer(f);
+  }
+
+  const drop = $('drop');
+  drop.addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+  $('sheetSel').addEventListener('change', e => loadSheet(e.target.value));
+  $('hasHeader').addEventListener('change', () => setTimeout(renderChips, 0));
+  $('rowFrom').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
+  $('rowTo').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
+
   function items() {
     const t = S.text.replace(/\r/g, '');
     let list;
-    if (S.mode === 'same') {
+    if (S.mode === 'excel') {
+      list = excelItems();
+    } else if (S.mode === 'same') {
       const txt = t.trim();
       if (!txt) return [];
       const perPage = S.cols * S.rows;
