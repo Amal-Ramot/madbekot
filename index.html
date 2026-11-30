@@ -10,12 +10,12 @@
 <style>
   :root {
     --bg: #f3f4f6; --panel: #ffffff; --text: #1f2937; --muted: #6b7280;
-    --border: #d1d5db; --accent: #2563eb; --accent-soft: #dbeafe; --used: #e5e7eb;
+    --border: #d1d5db; --accent: #2563eb; --accent-soft: #dbeafe;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #111827; --panel: #1f2937; --text: #f3f4f6; --muted: #9ca3af;
-      --border: #374151; --accent: #60a5fa; --accent-soft: #1e3a5f; --used: #374151;
+      --border: #374151; --accent: #60a5fa; --accent-soft: #1e3a5f;
     }
   }
   * { box-sizing: border-box; }
@@ -32,27 +32,50 @@
   .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
   .panel h2 { font-size: 16px; margin: 0 0 10px; }
   label.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; font-size: 14px; }
-  label.row input[type=number], label.row select { width: 110px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; }
-  textarea { width: 100%; min-height: 220px; resize: vertical; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 15px; background: var(--panel); color: var(--text); }
-  .hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
-  .seg { display:flex; gap:4px; }
+  input[type=number], select { width: 110px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; }
+  textarea { width: 100%; resize: vertical; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 15px; background: var(--panel); color: var(--text); }
+  #text { min-height: 220px; }
+  .hint { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 6px 0; }
+  .seg { display:flex; gap:4px; flex-wrap: wrap; }
   .seg button.on { background: var(--accent-soft); border-color: var(--accent); }
   details summary { cursor: pointer; font-weight: 700; font-size: 15px; }
   .stats { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .hidden { display: none !important; }
+
+  /* Excel */
+  .dropzone { border: 2px dashed var(--border); border-radius: 10px; padding: 18px; text-align: center; cursor: pointer; color: var(--muted); font-size: 14px; }
+  .dropzone.over, .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .dropzone b { color: var(--text); font-size: 15px; }
+  .fileinfo { font-size: 14px; margin: 10px 0 0; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+
+  /* Designer */
+  #designerPanel { width: 100%; max-width: 820px; }
+  .dz-top { display:flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+  .chip { font-size: 14px; padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); cursor: grab; user-select: none; }
+  .chip.free { background: transparent; border-style: dashed; }
+  .designerStage { display:flex; justify-content:center; padding: 14px; background: repeating-conic-gradient(var(--bg) 0 25%, transparent 0 50%) 0 0 / 16px 16px; border-radius: 10px; }
+  #designer { position: relative; background: #fff; color: #000; box-shadow: 0 2px 10px rgba(0,0,0,.2); border-radius: 4px; overflow: hidden; touch-action: none; }
+  #designer.over { outline: 3px dashed var(--accent); }
+  .dbox { position: absolute; display:flex; flex-direction: column; justify-content: center; cursor: move; white-space: pre-wrap; word-break: break-word; line-height: 1.2; outline: 1px dashed #b8c2d0; user-select: none; overflow: hidden; }
+  .dbox.sel { outline: 2px solid #2563eb; background: rgba(37,99,235,.06); overflow: visible; }
+  .dbox .handle { display:none; position:absolute; width: 14px; height: 14px; left: -7px; bottom: -7px; background: #2563eb; border: 2px solid #fff; border-radius: 50%; cursor: nesw-resize; }
+  .dbox.sel .handle { display:block; }
+  .props { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .props-grid { display:flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 14px; }
+  .props-grid > label { display:flex; align-items:center; gap:6px; }
+  .props textarea { min-height: 54px; }
+  .rowNav { display:flex; align-items:center; gap:8px; font-size: 14px; color: var(--muted); }
 
   /* Preview */
   #previewWrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  #sheets { display: flex; flex-direction: column; align-items: center; gap: 18px; }
   .pageLabel { color: var(--muted); font-size: 13px; margin-bottom: -10px; }
   .scaler { position: relative; }
-  .sheet {
-    position: relative; width: 210mm; height: 297mm; background: #fff; color: #000;
-    box-shadow: 0 2px 12px rgba(0,0,0,.18); transform-origin: top right; overflow: hidden;
-  }
-  .label {
-    position: absolute; display: flex; flex-direction: column; justify-content: center;
-    overflow: hidden; line-height: 1.2; white-space: pre-wrap; word-break: break-word;
-  }
+  .sheet { position: absolute; top: 0; right: 0; width: 210mm; height: 297mm; background: #fff; color: #000; box-shadow: 0 2px 12px rgba(0,0,0,.18); transform-origin: top right; overflow: hidden; }
+  .label { position: absolute; display: flex; flex-direction: column; justify-content: center; overflow: hidden; line-height: 1.2; white-space: pre-wrap; word-break: break-word; }
   .label .inner { width: 100%; }
+  .label .fbox { position: absolute; display:flex; flex-direction: column; justify-content: center; overflow: hidden; line-height: 1.2; white-space: pre-wrap; word-break: break-word; }
   .screen .label { outline: 1px dashed #c7cdd6; outline-offset: -0.5px; cursor: pointer; }
   .screen .label:hover { outline: 2px solid var(--accent); }
   .screen .label.used { background: repeating-linear-gradient(45deg, #f1f1f1, #f1f1f1 6px, #e4e4e4 6px, #e4e4e4 12px); }
@@ -62,25 +85,17 @@
   @page { size: A4 portrait; margin: 0; }
   @media print {
     body { background: #fff; }
-    header, .controls, .pageLabel, .noprint { display: none !important; }
+    header, .controls, .pageLabel, #designerPanel { display: none !important; }
     main { display: block; padding: 0; }
-    #previewWrap { display: block; gap: 0; }
-    .scaler { width: auto !important; height: auto !important; }
-    .sheet { transform: none !important; box-shadow: none; page-break-after: always; break-after: page; }
-    .sheet:last-child { page-break-after: auto; break-after: auto; }
+    #previewWrap, #sheets { display: block; gap: 0; }
+    .scaler { width: auto !important; height: auto !important; position: static; }
+    .sheet { position: relative; transform: none !important; box-shadow: none; page-break-after: always; break-after: page; }
+    .scaler:last-child .sheet { page-break-after: auto; break-after: auto; }
     .screen .label { outline: none; }
     .screen .label.used { background: none; }
     .screen .label.used::after { content: none; }
     .borders .label { outline: 0.2mm solid #999 !important; }
   }
-  .dropzone { border: 2px dashed var(--border); border-radius: 10px; padding: 16px; text-align: center; cursor: pointer; color: var(--muted); font-size: 14px; }
-  .dropzone.over, .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
-  .dropzone b { color: var(--text); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
-  .chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); }
-  #tpl { min-height: 110px; }
-  .hidden { display: none !important; }
-  .fileinfo { font-size: 13px; margin: 8px 0; display:flex; justify-content:space-between; align-items:center; gap:6px; }
 </style>
 </head>
 <body>
@@ -94,42 +109,36 @@
 <main>
   <div class="controls">
     <section class="panel">
-      <h2>טקסט המדבקות</h2>
-      <div class="seg" id="modeSeg" style="margin-bottom:8px">
+      <h2>מה מדפיסים?</h2>
+      <div class="seg" id="modeSeg" style="margin-bottom:10px">
+        <button data-mode="excel">📊 מקובץ אקסל</button>
         <button data-mode="lines">שורה = מדבקה</button>
         <button data-mode="blocks">שורה ריקה מפרידה</button>
         <button data-mode="same">אותו טקסט לכולן</button>
-        <button data-mode="excel">📊 אקסל</button>
       </div>
-      <textarea id="text" placeholder="הקלידו או הדביקו כאן (למשל מאקסל)…"></textarea>
+
+      <div id="textBox">
+        <textarea id="text" placeholder="הקלידו או הדביקו כאן…"></textarea>
+        <p class="hint" id="modeHint"></p>
+      </div>
+
       <div id="excelBox" class="hidden">
         <div class="dropzone" id="drop">
-          <b>גררו לכאן קובץ אקסל</b> או לחצו לבחירה<br>(xlsx, xls, csv)
+          <b>גררו לכאן קובץ אקסל</b><br>או לחצו לבחירה (xlsx, xls, csv)
           <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.ods,.csv" hidden>
         </div>
         <div class="fileinfo hidden" id="fileInfo">
           <span id="fileName"></span>
           <select id="sheetSel" title="גיליון"></select>
         </div>
-        <label class="row">השורה הראשונה היא כותרות <input type="checkbox" id="hasHeader"></label>
-        <div id="fieldsBox" class="hidden">
-          <div class="hint">לחצו על עמודה כדי להוסיף אותה לתבנית:</div>
-          <div class="chips" id="chips"></div>
-        </div>
-        <div class="hint" style="margin-bottom:4px">תבנית המדבקה (כל שורה באקסל = מדבקה):</div>
-        <textarea id="tpl" placeholder="למשל:&#10;{שם פרטי} {שם משפחה}&#10;כיתה {כיתה}"></textarea>
-        <label class="row">השמטת שורות בתבנית כשהשדות בהן ריקים <input type="checkbox" id="dropEmpty"></label>
-        <label class="row">דילוג על שורות ריקות באקסל <input type="checkbox" id="skipBlank"></label>
-        <label class="row">רק משורה … עד שורה (אופציונלי)
-          <span style="display:flex;gap:4px"><input type="number" id="rowFrom" min="1" placeholder="מ-" style="width:60px;padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)"><input type="number" id="rowTo" min="1" placeholder="עד" style="width:60px;padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)"></span>
-        </label>
+        <p class="hint">אחרי הטעינה מעצבים מדבקה אחת בצד שמאל, וכל שורה באקסל תודפס על מדבקה משלה באותו עיצוב.</p>
       </div>
-      <p class="hint" id="modeHint"></p>
+
       <label class="row">עותקים מכל מדבקה <input type="number" id="copies" min="1" max="100" value="1"></label>
       <label class="row">להתחיל ממדבקה מספר <input type="number" id="start" min="1" max="21" value="1"></label>
-      <p class="hint">טיפ: אפשר ללחוץ על מדבקה בתצוגה כדי להתחיל ממנה (לדף שחלק מהמדבקות בו כבר נוצלו).</p>
+      <p class="hint">אפשר גם ללחוץ על מדבקה בתצוגה כדי להתחיל ממנה (לדף שחלק מהמדבקות בו כבר נוצלו).</p>
       <div class="stats" id="stats"></div>
-      <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap">
+      <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap" id="textBtns">
         <button id="numberBtn">מספור 1–21</button>
         <button id="clearBtn">ניקוי</button>
       </div>
@@ -146,17 +155,19 @@
           <option value="David, 'Times New Roman', serif">David</option>
         </select>
       </label>
-      <label class="row">גודל גופן (pt) <input type="number" id="size" min="6" max="72" value="16"></label>
       <label class="row">הקטנה אוטומטית כשהטקסט ארוך <input type="checkbox" id="autofit" checked></label>
-      <label class="row">מודגש <input type="checkbox" id="bold"></label>
-      <label class="row">יישור
-        <select id="align">
-          <option value="center">מרכז</option>
-          <option value="right">ימין</option>
-          <option value="left">שמאל</option>
-        </select>
-      </label>
-      <label class="row">שוליים פנימיים (מ״מ) <input type="number" id="pad" min="0" max="15" step="0.5" value="3"></label>
+      <div id="textStyle">
+        <label class="row">גודל גופן (pt) <input type="number" id="size" min="6" max="72" value="16"></label>
+        <label class="row">מודגש <input type="checkbox" id="bold"></label>
+        <label class="row">יישור
+          <select id="align">
+            <option value="center">מרכז</option>
+            <option value="right">ימין</option>
+            <option value="left">שמאל</option>
+          </select>
+        </label>
+        <label class="row">שוליים פנימיים (מ״מ) <input type="number" id="pad" min="0" max="15" step="0.5" value="3"></label>
+      </div>
     </section>
 
     <section class="panel">
@@ -180,41 +191,88 @@
     </section>
   </div>
 
-  <div id="previewWrap"></div>
+  <div id="previewWrap">
+    <section class="panel hidden" id="designerPanel">
+      <h2>עיצוב המדבקה</h2>
+      <div class="hint">גררו עמודה אל המדבקה (או לחצו עליה). את התיבות אפשר להזיז, ולשנות את גודלן מהעיגול הכחול שבפינה.</div>
+      <div class="chips" id="chips"></div>
+      <div class="designerStage"><div id="designer"></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; flex-wrap:wrap; gap:8px">
+        <div class="rowNav">
+          <button id="prevRow" title="השורה הקודמת">▶</button>
+          <span id="rowLabel"></span>
+          <button id="nextRow" title="השורה הבאה">◀</button>
+        </div>
+        <div style="display:flex; gap:6px">
+          <button id="autoLayout">סידור אוטומטי</button>
+          <button id="clearDesign">ניקוי המדבקה</button>
+        </div>
+      </div>
+
+      <div class="props hidden" id="props">
+        <div class="props-grid">
+          <label>גודל (pt) <input type="number" id="pSize" min="5" max="72" step="0.5" style="width:70px"></label>
+          <label><input type="checkbox" id="pBold"> מודגש</label>
+          <span class="seg" id="pAlign">
+            <button data-a="right" title="יישור לימין">⇥ ימין</button>
+            <button data-a="center" title="מרכז">מרכז</button>
+            <button data-a="left" title="יישור לשמאל">שמאל ⇤</button>
+          </span>
+          <button id="pCenter" title="למרכז המדבקה לרוחב">↔ מרכוז במדבקה</button>
+          <button id="pFull" title="מתיחה לכל רוחב המדבקה">⟷ כל הרוחב</button>
+          <button id="pDelete" style="color:#dc2626">🗑 מחיקה</button>
+        </div>
+        <div class="hint" style="margin-top:10px">תוכן התיבה (אפשר להוסיף טקסט קבוע לפני ואחרי השדה, למשל: כיתה «כיתה»):</div>
+        <textarea id="pText"></textarea>
+      </div>
+    </section>
+    <div id="sheets"></div>
+  </div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function () {
   const DEFAULTS = {
-    mode: 'lines', text: '', copies: 1, start: 1, tpl: '', hasHeader: true, dropEmpty: true, skipBlank: true,
+    mode: 'lines', text: '', copies: 1, start: 1,
     font: 'Heebo, Arial, sans-serif', size: 16, autofit: true, bold: false, align: 'center', pad: 3,
     borders: false, offX: 0, offY: 0,
-    cols: 3, rows: 7, w: 67, h: 40, top: 10, left: 6, gapX: 0, gapY: 0
+    cols: 3, rows: 7, w: 67, h: 40, top: 10, left: 6, gapX: 0, gapY: 0,
+    design: []
   };
-  const KEY = 'madbekot-settings-v2';
-  let S = Object.assign({}, DEFAULTS);
-  try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
+  const KEY = 'madbekot-settings-v3';
+  let S = JSON.parse(JSON.stringify(DEFAULTS));
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('madbekot-settings-v2') || 'null');
+    if (saved) S = Object.assign(S, saved);
+  } catch (e) {}
+  if (!Array.isArray(S.design)) S.design = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   const $ = id => document.getElementById(id);
-  const fields = ['tpl','hasHeader','dropEmpty','skipBlank','text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','left','gapX','gapY'];
+  const fields = ['text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','left','gapX','gapY'];
   const MODE_HINTS = {
     lines: 'כל שורה היא מדבקה נפרדת. שורות ריקות מדולגות.',
     blocks: 'מדבקה יכולה להכיל כמה שורות. מפרידים בין מדבקות בשורה ריקה.',
-    same: 'הטקסט (גם כמה שורות) יודפס על כל המדבקות בדף, החל מנקודת ההתחלה.',
-    excel: 'טוענים קובץ אקסל, וכותבים תבנית עם שמות העמודות בסוגריים מסולסלים, למשל {שם}. כל שורה באקסל תהפוך למדבקה.'
+    same: 'הטקסט (גם כמה שורות) יודפס על כל המדבקות בדף, החל מנקודת ההתחלה.'
   };
+  const PT = 25.4 / 72; // mm per point
+  // Field tokens are shown to the user as «שם עמודה»
+  const TOKEN_RE = /«([^«»]+)»/g;
+
+  // ---------- state for Excel ----------
+  let book = null, headers = [], rows = [], sampleIdx = 0, selId = null;
 
   function loadToUI() {
-    fields.forEach(f => {
-      const el = $(f);
-      if (el.type === 'checkbox') el.checked = !!S[f]; else el.value = S[f];
-    });
+    fields.forEach(f => { const el = $(f); if (el.type === 'checkbox') el.checked = !!S[f]; else el.value = S[f]; });
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
-    $('modeHint').textContent = MODE_HINTS[S.mode];
-    $('text').classList.toggle('hidden', S.mode === 'excel');
-    $('excelBox').classList.toggle('hidden', S.mode !== 'excel');
+    const ex = S.mode === 'excel';
+    $('modeHint').textContent = MODE_HINTS[S.mode] || '';
+    $('textBox').classList.toggle('hidden', ex);
+    $('textBtns').classList.toggle('hidden', ex);
+    $('textStyle').classList.toggle('hidden', ex);
+    $('excelBox').classList.toggle('hidden', !ex);
+    $('designerPanel').classList.toggle('hidden', !ex || !rows.length);
   }
 
   function readUI() {
@@ -226,89 +284,320 @@
     });
   }
 
+  // ---------- items ----------
+  function fillText(tpl, row) {
+    return tpl.replace(TOKEN_RE, (m, key) => {
+      const i = headers.indexOf(key.trim());
+      return i < 0 ? m : String(row[i] ?? '').trim();
+    }).replace(/^[ \t]+|[ \t]+$/gm, '').replace(/\n{2,}/g, '\n').trim();
+  }
 
-  // ---------- Excel ----------
-  let book = null, sheetName = '', table = [];  // table: array of arrays (strings)
-  const rowFromEl = () => parseInt($('rowFrom').value, 10);
-  const rowToEl = () => parseInt($('rowTo').value, 10);
-
-  function colLetter(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
-
-  function headers() {
-    const width = table.reduce((m, r) => Math.max(m, r.length), 0);
-    const hs = [];
-    for (let i = 0; i < width; i++) {
-      let h = S.hasHeader && table[0] ? String(table[0][i] ?? '').trim() : '';
-      if (!h) h = colLetter(i);
-      let name = h, k = 2;
-      while (hs.includes(name)) name = h + ' ' + (k++);
-      hs.push(name);
+  function items() {
+    const c = Math.max(1, Math.round(S.copies));
+    let list;
+    if (S.mode === 'excel') {
+      list = rows.map(r => ({ row: r }));
+    } else {
+      const t = S.text.replace(/\r/g, '');
+      if (S.mode === 'same') {
+        const txt = t.trim();
+        if (!txt) return [];
+        const n = Math.max(1, S.cols * S.rows - (S.start - 1));
+        return Array(n * c).fill(txt);
+      } else if (S.mode === 'blocks') {
+        list = t.split(/\n\s*\n/).map(s => s.replace(/^\n+|\n+$/g, '')).filter(s => s.trim());
+      } else {
+        list = t.split('\n').map(s => s.trim()).filter(Boolean).map(s => s.replace(/\t+/g, '  '));
+      }
     }
-    return hs;
+    const out = [];
+    list.forEach(x => { for (let i = 0; i < c; i++) out.push(x); });
+    return out;
   }
 
-  function dataRows() {
-    let rows = S.hasHeader ? table.slice(1) : table.slice();
-    const from = rowFromEl(), to = rowToEl();
-    // row numbers refer to the Excel sheet row numbers
-    const offset = S.hasHeader ? 2 : 1;
-    rows = rows.map((r, i) => ({ r, n: i + offset }))
-      .filter(o => (isNaN(from) || o.n >= from) && (isNaN(to) || o.n <= to));
-    if (S.skipBlank) rows = rows.filter(o => o.r.some(v => String(v ?? '').trim() !== ''));
-    return rows.map(o => o.r);
+  function fitEl(box, inner, size) {
+    inner.style.fontSize = size + 'pt';
+    if (!S.autofit) return;
+    let g = 0;
+    while ((inner.scrollHeight > box.clientHeight + 1 || inner.scrollWidth > box.clientWidth + 1) && size > 5 && g++ < 100) {
+      size -= 0.5; inner.style.fontSize = size + 'pt';
+    }
   }
 
-  function fillTemplate(tpl, hs, row) {
-    const lookup = {};
-    hs.forEach((h, i) => { lookup[h] = String(row[i] ?? '').trim(); lookup[colLetter(i)] = lookup[colLetter(i)] ?? String(row[i] ?? '').trim(); });
-    const lines = tpl.split('\n').map(line => {
-      let hadField = false, anyValue = false;
-      const out = line.replace(/\{([^{}]+)\}/g, (m, key) => {
-        key = key.trim();
-        if (!(key in lookup)) return m;
-        hadField = true;
-        const v = lookup[key];
-        if (v) anyValue = true;
-        return v;
-      });
-      if (S.dropEmpty && hadField && !anyValue) return null;
-      return out.replace(/[ \t]+$/, '');
-    }).filter(l => l !== null);
-    return lines.join('\n').trim();
+  function buildFieldBoxes(labelEl, row) {
+    S.design.forEach(d => {
+      const txt = fillText(d.text, row);
+      if (!txt) return;
+      const b = document.createElement('div');
+      b.className = 'fbox';
+      Object.assign(b.style, { left: d.x + 'mm', top: d.y + 'mm', width: d.w + 'mm', height: d.h + 'mm', textAlign: d.align, fontWeight: d.bold ? '700' : '400' });
+      const inner = document.createElement('div');
+      inner.textContent = txt;
+      b.appendChild(inner);
+      labelEl.appendChild(b);
+      fitEl(b, inner, d.size);
+    });
   }
 
-  function excelItems() {
-    if (!table.length) return [];
-    const hs = headers();
-    const tpl = S.tpl.trim() ? S.tpl : hs.map(h => '{' + h + '}').join('\n');
-    return dataRows().map(r => fillTemplate(tpl, hs, r)).filter(Boolean);
+  // ---------- sheet preview ----------
+  function render() {
+    const wrap = $('sheets');
+    wrap.innerHTML = '';
+    const perPage = S.cols * S.rows;
+    const start = Math.min(Math.max(1, Math.round(S.start)), perPage);
+    const list = items();
+    const total = list.length;
+    const pages = Math.max(1, Math.ceil((total + start - 1) / perPage));
+    const availW = Math.min($('previewWrap').clientWidth || 800, 820);
+    const pxPerMm = 96 / 25.4;
+    const scale = Math.min(1, (availW - 4) / (210 * pxPerMm));
+    const ex = S.mode === 'excel';
+
+    let idx = 0;
+    for (let p = 0; p < pages; p++) {
+      const lbl = document.createElement('div');
+      lbl.className = 'pageLabel';
+      lbl.textContent = pages > 1 ? `עמוד ${p + 1} מתוך ${pages}` : 'תצוגה מקדימה';
+      wrap.appendChild(lbl);
+      const scaler = document.createElement('div');
+      scaler.className = 'scaler';
+      scaler.style.width = (210 * pxPerMm * scale) + 'px';
+      scaler.style.height = (297 * pxPerMm * scale) + 'px';
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet screen' + (S.borders ? ' borders' : '');
+      sheet.style.transform = `scale(${scale})`;
+      sheet.style.fontFamily = S.font;
+      scaler.appendChild(sheet);
+      wrap.appendChild(scaler);
+
+      for (let r = 0; r < S.rows; r++) {
+        for (let c = 0; c < S.cols; c++) {
+          const pos = r * S.cols + c + 1; // first label = top-right
+          const el = document.createElement('div');
+          el.className = 'label';
+          Object.assign(el.style, {
+            width: S.w + 'mm', height: S.h + 'mm',
+            left: (S.left + (S.cols - 1 - c) * (S.w + S.gapX) + S.offX) + 'mm',
+            top: (S.top + r * (S.h + S.gapY) + S.offY) + 'mm'
+          });
+          el.title = 'מדבקה ' + pos + ' — לחיצה: להתחיל מכאן';
+          el.addEventListener('click', () => { S.start = pos; $('start').value = pos; save(); render(); });
+          sheet.appendChild(el);
+          if (p === 0 && pos < start) { el.classList.add('used'); continue; }
+          if (idx >= total) continue;
+          const item = list[idx++];
+          if (ex) {
+            buildFieldBoxes(el, item.row);
+          } else {
+            Object.assign(el.style, { padding: S.pad + 'mm', fontWeight: S.bold ? '700' : '400', textAlign: S.align });
+            const inner = document.createElement('div');
+            inner.className = 'inner';
+            inner.textContent = item;
+            el.appendChild(inner);
+            fitEl(el, inner, S.size);
+          }
+        }
+      }
+    }
+    const used = start - 1;
+    let msg;
+    if (ex && !rows.length) msg = 'טרם נטען קובץ אקסל';
+    else if (!total) msg = 'אין עדיין טקסט';
+    else msg = `${total} מדבקות · ${pages} ${pages > 1 ? 'עמודים' : 'עמוד'}` + (used ? ` · ${used} מדולגות בעמוד הראשון` : '');
+    $('stats').textContent = msg;
+  }
+
+  // ---------- designer ----------
+  let k = 8; // px per mm in the designer
+  const uid = () => 'b' + Math.random().toString(36).slice(2, 9);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const r1 = v => Math.round(v * 2) / 2;
+
+  function sampleRow() { return rows[sampleIdx] || []; }
+
+  function renderDesigner() {
+    const dz = $('designer');
+    const stageW = Math.min(($('designerPanel').clientWidth || 600) - 60, 640);
+    k = Math.max(3, stageW / S.w);
+    dz.style.width = (S.w * k) + 'px';
+    dz.style.height = (S.h * k) + 'px';
+    dz.style.fontFamily = S.font;
+    dz.innerHTML = '';
+    const pxPerPt = PT * k;
+    S.design.forEach(d => {
+      const b = document.createElement('div');
+      b.className = 'dbox' + (d.id === selId ? ' sel' : '');
+      b.dataset.id = d.id;
+      Object.assign(b.style, { left: d.x * k + 'px', top: d.y * k + 'px', width: d.w * k + 'px', height: d.h * k + 'px', textAlign: d.align, fontWeight: d.bold ? '700' : '400' });
+      const inner = document.createElement('div');
+      const txt = fillText(d.text, sampleRow());
+      inner.textContent = txt || d.text.replace(TOKEN_RE, '$1');
+      if (!txt) inner.style.color = '#aaa';
+      b.appendChild(inner);
+      // fit like print
+      let size = d.size;
+      inner.style.fontSize = size * pxPerPt + 'px';
+      const h = document.createElement('div'); h.className = 'handle'; b.appendChild(h);
+      dz.appendChild(b);
+      if (S.autofit) {
+        let g = 0;
+        while ((inner.scrollHeight > b.clientHeight + 1 || inner.scrollWidth > b.clientWidth + 1) && size > 5 && g++ < 100) {
+          size -= 0.5; inner.style.fontSize = size * pxPerPt + 'px';
+        }
+      }
+    });
+    $('rowLabel').textContent = rows.length ? `דוגמה: שורה ${sampleIdx + 1} מתוך ${rows.length}` : '';
+    renderProps();
   }
 
   function renderChips() {
     const box = $('chips'); box.innerHTML = '';
-    $('fieldsBox').classList.toggle('hidden', !table.length);
-    headers().forEach(h => {
-      const b = document.createElement('button');
-      b.className = 'chip'; b.type = 'button'; b.textContent = h;
-      b.addEventListener('click', () => insertField(h));
-      box.appendChild(b);
+    headers.forEach(h => {
+      const c = document.createElement('span');
+      c.className = 'chip'; c.textContent = h; c.draggable = true;
+      c.addEventListener('dragstart', e => e.dataTransfer.setData('text/x-field', h));
+      c.addEventListener('click', () => addBox('«' + h + '»'));
+      box.appendChild(c);
     });
+    const f = document.createElement('span');
+    f.className = 'chip free'; f.textContent = '+ טקסט קבוע'; f.draggable = true;
+    f.addEventListener('dragstart', e => e.dataTransfer.setData('text/x-field', ''));
+    f.addEventListener('click', () => addBox('טקסט'));
+    box.appendChild(f);
   }
 
-  function insertField(h) {
-    const ta = $('tpl');
-    const ins = '{' + h + '}';
-    const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
-    ta.value = ta.value.slice(0, a) + ins + ta.value.slice(b);
-    ta.focus(); ta.selectionStart = ta.selectionEnd = a + ins.length;
-    onChange();
+  function addBox(text, atX, atY) {
+    const w = Math.min(S.w - 4, 50), h = 9;
+    let x, y;
+    if (atX != null) { x = clamp(atX - w / 2, 0, S.w - w); y = clamp(atY - h / 2, 0, S.h - h); }
+    else {
+      x = (S.w - w) / 2;
+      const bottom = S.design.reduce((m, d) => Math.max(m, d.y + d.h), 2);
+      y = bottom + h > S.h ? clamp(S.h / 2 - h / 2, 0, S.h - h) : bottom;
+    }
+    const d = { id: uid(), text, x: r1(x), y: r1(y), w, h, size: 14, bold: false, align: 'center' };
+    S.design.push(d);
+    selId = d.id;
+    commit();
+    if (text === 'טקסט') setTimeout(() => { $('pText').focus(); $('pText').select(); }, 0);
   }
 
+  function autoLayout() {
+    if (!headers.length) return;
+    const n = headers.length, m = 2;
+    const h = Math.max(4, (S.h - 2 * m) / n);
+    S.design = headers.map((hd, i) => ({
+      id: uid(), text: '«' + hd + '»', x: m, y: r1(m + i * h), w: S.w - 2 * m, h: r1(h),
+      size: clamp(Math.round(h / PT * 0.6), 7, 18), bold: i === 0, align: 'center'
+    }));
+    selId = null;
+    commit();
+  }
+
+  function commit() { save(); renderDesigner(); render(); }
+  const sel = () => S.design.find(d => d.id === selId);
+
+  function renderProps() {
+    const d = sel();
+    $('props').classList.toggle('hidden', !d);
+    if (!d) return;
+    if (document.activeElement !== $('pText')) $('pText').value = d.text;
+    if (document.activeElement !== $('pSize')) $('pSize').value = d.size;
+    $('pBold').checked = d.bold;
+    document.querySelectorAll('#pAlign button').forEach(b => b.classList.toggle('on', b.dataset.a === d.align));
+  }
+
+  // drag / resize in designer
+  let drag = null;
+  $('designer').addEventListener('pointerdown', e => {
+    const box = e.target.closest('.dbox');
+    if (!box) { selId = null; renderDesigner(); return; }
+    const d = S.design.find(x => x.id === box.dataset.id);
+    selId = d.id;
+    drag = { d, mode: e.target.classList.contains('handle') ? 'resize' : 'move', sx: e.clientX, sy: e.clientY, ox: d.x, oy: d.y, ow: d.w, oh: d.h, moved: false };
+    renderDesigner();
+    $('designer').setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  $('designer').addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = (e.clientX - drag.sx) / k, dy = (e.clientY - drag.sy) / k, d = drag.d;
+    if (Math.abs(dx) + Math.abs(dy) > 0.3) drag.moved = true;
+    if (drag.mode === 'move') {
+      d.x = r1(clamp(drag.ox + dx, 0, S.w - d.w));
+      d.y = r1(clamp(drag.oy + dy, 0, S.h - d.h));
+    } else { // handle at bottom-left: dragging left grows width
+      const nw = clamp(drag.ow - dx, 4, drag.ox + drag.ow);
+      d.x = r1(drag.ox + drag.ow - nw); d.w = r1(nw);
+      d.h = r1(clamp(drag.oh + dy, 3, S.h - d.y));
+    }
+    renderDesigner();
+  });
+  const endDrag = () => { if (drag) { const m = drag.moved; drag = null; if (m) { save(); render(); } } };
+  $('designer').addEventListener('pointerup', endDrag);
+  $('designer').addEventListener('pointercancel', endDrag);
+
+  // drop chips onto designer
+  const dz = $('designer');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('over');
+    const f = e.dataTransfer.getData('text/x-field');
+    const rect = dz.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / k, y = (e.clientY - rect.top) / k;
+    const target = e.target.closest('.dbox');
+    if (target && f) { // drop onto an existing box: add the field into it
+      const d = S.design.find(b => b.id === target.dataset.id);
+      d.text = (d.text ? d.text + ' ' : '') + '«' + f + '»'; selId = d.id; commit(); return;
+    }
+    addBox(f ? '«' + f + '»' : 'טקסט', x, y);
+  });
+
+  // properties
+  $('pText').addEventListener('input', e => { const d = sel(); if (d) { d.text = e.target.value; commit(); } });
+  $('pSize').addEventListener('input', e => { const d = sel(); const v = parseFloat(e.target.value); if (d && v) { d.size = v; commit(); } });
+  $('pBold').addEventListener('change', e => { const d = sel(); if (d) { d.bold = e.target.checked; commit(); } });
+  document.querySelectorAll('#pAlign button').forEach(b => b.addEventListener('click', () => { const d = sel(); if (d) { d.align = b.dataset.a; commit(); } }));
+  $('pCenter').addEventListener('click', () => { const d = sel(); if (d) { d.x = r1((S.w - d.w) / 2); commit(); } });
+  $('pFull').addEventListener('click', () => { const d = sel(); if (d) { d.x = 1; d.w = S.w - 2; commit(); } });
+  $('pDelete').addEventListener('click', () => { S.design = S.design.filter(d => d.id !== selId); selId = null; commit(); });
+  $('autoLayout').addEventListener('click', autoLayout);
+  $('clearDesign').addEventListener('click', () => { S.design = []; selId = null; commit(); });
+  $('prevRow').addEventListener('click', () => { if (rows.length) { sampleIdx = (sampleIdx - 1 + rows.length) % rows.length; renderDesigner(); } });
+  $('nextRow').addEventListener('click', () => { if (rows.length) { sampleIdx = (sampleIdx + 1) % rows.length; renderDesigner(); } });
+
+  document.addEventListener('keydown', e => {
+    const d = sel();
+    if (!d || S.mode !== 'excel') return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    const step = e.shiftKey ? 2 : 0.5;
+    const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (mv) { d.x = clamp(d.x + mv[0], 0, S.w - d.w); d.y = clamp(d.y + mv[1], 0, S.h - d.h); commit(); e.preventDefault(); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { $('pDelete').click(); e.preventDefault(); }
+    else if (e.key === 'Escape') { selId = null; renderDesigner(); }
+  });
+
+  // ---------- Excel loading ----------
   function loadSheet(name) {
-    sheetName = name;
-    const ws = book.Sheets[name];
-    table = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
+    const table = XLSX.utils.sheet_to_json(book.Sheets[name], { header: 1, raw: false, defval: '', blankrows: false });
+    const width = table.reduce((m, r) => Math.max(m, r.length), 0);
+    headers = [];
+    for (let i = 0; i < width; i++) {
+      let h = String((table[0] || [])[i] ?? '').trim() || ('עמודה ' + (i + 1));
+      let name = h, n = 2;
+      while (headers.includes(name)) name = h + ' ' + (n++);
+      headers.push(name);
+    }
+    rows = table.slice(1).filter(r => r.some(v => String(v ?? '').trim() !== ''));
+    sampleIdx = 0; selId = null;
+    // keep an existing design only if its fields exist in this file
+    const used = S.design.flatMap(d => [...d.text.matchAll(TOKEN_RE)].map(m => m[1].trim()));
+    if (!S.design.length || used.some(u => !headers.includes(u))) autoLayout();
+    loadToUI();
     renderChips();
+    renderDesigner();
     render();
   }
 
@@ -317,15 +606,14 @@
     if (typeof XLSX === 'undefined') { alert('ספריית קריאת האקסל לא נטענה. בדקו חיבור לאינטרנט ורעננו.'); return; }
     const reader = new FileReader();
     reader.onload = e => {
-      try {
-        book = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true, dateNF: 'dd/mm/yyyy' });
-      } catch (err) { alert('לא הצלחתי לקרוא את הקובץ: ' + err.message); return; }
+      try { book = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true, dateNF: 'dd/mm/yyyy' }); }
+      catch (err) { alert('לא הצלחתי לקרוא את הקובץ: ' + err.message); return; }
       $('fileName').textContent = '📄 ' + f.name;
-      const sel = $('sheetSel'); sel.innerHTML = '';
-      book.SheetNames.forEach(n => { const o = document.createElement('option'); o.value = o.textContent = n; sel.appendChild(o); });
-      sel.classList.toggle('hidden', book.SheetNames.length < 2);
+      const s = $('sheetSel'); s.innerHTML = '';
+      book.SheetNames.forEach(n => { const o = document.createElement('option'); o.value = o.textContent = n; s.appendChild(o); });
+      s.classList.toggle('hidden', book.SheetNames.length < 2);
       $('fileInfo').classList.remove('hidden');
-      if (S.mode !== 'excel') { S.mode = 'excel'; loadToUI(); save(); }
+      S.mode = 'excel'; save();
       loadSheet(book.SheetNames[0]);
     };
     reader.readAsArrayBuffer(f);
@@ -338,116 +626,17 @@
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
   $('sheetSel').addEventListener('change', e => loadSheet(e.target.value));
-  $('hasHeader').addEventListener('change', () => setTimeout(renderChips, 0));
-  $('rowFrom').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
-  $('rowTo').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
 
-  function items() {
-    const t = S.text.replace(/\r/g, '');
-    let list;
-    if (S.mode === 'excel') {
-      list = excelItems();
-    } else if (S.mode === 'same') {
-      const txt = t.trim();
-      if (!txt) return [];
-      const perPage = S.cols * S.rows;
-      const n = Math.max(1, perPage - (S.start - 1)) ;
-      return Array(n * Math.max(1, Math.round(S.copies))).fill(txt);
-    } else if (S.mode === 'blocks') {
-      list = t.split(/\n\s*\n/).map(s => s.replace(/^\n+|\n+$/g, '')).filter(s => s.trim());
-    } else {
-      list = t.split('\n').map(s => s.trim()).filter(Boolean).map(s => s.replace(/\t+/g, '  '));
-    }
-    const c = Math.max(1, Math.round(S.copies));
-    const out = [];
-    list.forEach(x => { for (let i = 0; i < c; i++) out.push(x); });
-    return out;
-  }
-
-  function fit(el) {
-    const inner = el.firstChild;
-    let size = S.size;
-    inner.style.fontSize = size + 'pt';
-    if (!S.autofit) return;
-    let guard = 0;
-    while ((inner.scrollHeight > el.clientHeight || inner.scrollWidth > el.clientWidth) && size > 5 && guard++ < 80) {
-      size -= 0.5;
-      inner.style.fontSize = size + 'pt';
-    }
-  }
-
-  function render() {
-    const wrap = $('previewWrap');
-    wrap.innerHTML = '';
-    const perPage = S.cols * S.rows;
-    const start = Math.min(Math.max(1, Math.round(S.start)), perPage);
-    const list = items();
-    const total = list.length;
-    const pages = Math.max(1, Math.ceil((total + start - 1) / perPage));
-
-    const availW = Math.min(wrap.clientWidth || 800, 820);
-    const pxPerMm = 96 / 25.4;
-    const scale = Math.min(1, (availW - 4) / (210 * pxPerMm));
-
-    let idx = 0;
-    for (let p = 0; p < pages; p++) {
-      const lbl = document.createElement('div');
-      lbl.className = 'pageLabel';
-      lbl.textContent = pages > 1 ? `עמוד ${p + 1} מתוך ${pages}` : 'תצוגה מקדימה';
-      wrap.appendChild(lbl);
-
-      const scaler = document.createElement('div');
-      scaler.className = 'scaler';
-      scaler.style.width = (210 * pxPerMm * scale) + 'px';
-      scaler.style.height = (297 * pxPerMm * scale) + 'px';
-      const sheet = document.createElement('div');
-      sheet.className = 'sheet screen' + (S.borders ? ' borders' : '');
-      sheet.style.transform = `scale(${scale})`;
-      sheet.style.position = 'absolute';
-      sheet.style.top = '0'; sheet.style.right = '0';
-      scaler.appendChild(sheet);
-      wrap.appendChild(scaler);
-
-      for (let r = 0; r < S.rows; r++) {
-        for (let c = 0; c < S.cols; c++) {
-          const pos = r * S.cols + c + 1; // 1-based, RTL order: first label at top-right
-          const el = document.createElement('div');
-          el.className = 'label';
-          el.style.width = S.w + 'mm';
-          el.style.height = S.h + 'mm';
-          el.style.left = (S.left + (S.cols - 1 - c) * (S.w + S.gapX) + S.offX) + 'mm';
-          el.style.top = (S.top + r * (S.h + S.gapY) + S.offY) + 'mm';
-          el.style.padding = S.pad + 'mm';
-          el.style.fontFamily = S.font;
-          el.style.fontWeight = S.bold ? '700' : '400';
-          el.style.textAlign = S.align;
-          el.title = 'מדבקה ' + pos + ' — לחיצה: להתחיל מכאן';
-          const inner = document.createElement('div');
-          inner.className = 'inner';
-          el.appendChild(inner);
-          if (p === 0 && pos < start) {
-            el.classList.add('used');
-          } else if (idx < total) {
-            inner.textContent = list[idx++];
-          }
-          el.addEventListener('click', () => { S.start = pos; $('start').value = pos; save(); render(); });
-          sheet.appendChild(el);
-          if (inner.textContent) fit(el);
-        }
-      }
-    }
-    const used = start - 1;
-    $('stats').textContent = total
-      ? `${total} מדבקות · ${pages} ${pages > 1 ? 'עמודים' : 'עמוד'}` + (used ? ` · ${used} מדבקות מדולגות בעמוד הראשון` : '')
-      : 'אין עדיין טקסט';
-  }
-
+  // ---------- general wiring ----------
   let t;
-  function onChange() { readUI(); save(); clearTimeout(t); t = setTimeout(render, 120); }
+  function onChange() {
+    readUI(); save(); clearTimeout(t);
+    t = setTimeout(() => { render(); if (S.mode === 'excel' && rows.length) renderDesigner(); }, 120);
+  }
   fields.forEach(f => { $(f).addEventListener('input', onChange); $(f).addEventListener('change', onChange); });
 
   document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => {
-    S.mode = b.dataset.mode; loadToUI(); save(); render();
+    S.mode = b.dataset.mode; loadToUI(); save(); render(); if (S.mode === 'excel' && rows.length) renderDesigner();
   }));
   $('printBtn').addEventListener('click', () => window.print());
   $('clearBtn').addEventListener('click', () => { S.text = ''; S.start = 1; loadToUI(); save(); render(); });
@@ -457,11 +646,11 @@
     loadToUI(); save(); render();
   });
   $('resetBtn').addEventListener('click', () => {
-    const keep = { text: S.text, mode: S.mode };
-    S = Object.assign({}, DEFAULTS, keep); loadToUI(); save(); render();
+    const keep = { text: S.text, mode: S.mode, design: S.design };
+    S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), keep); loadToUI(); save(); render(); if (rows.length) renderDesigner();
   });
-  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { render(); if (rows.length) renderDesigner(); }, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { render(); if (rows.length) renderDesigner(); });
 
   loadToUI();
   render();
