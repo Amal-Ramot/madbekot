@@ -46,6 +46,17 @@
   .dropzone { border: 2px dashed var(--border); border-radius: 10px; padding: 18px; text-align: center; cursor: pointer; color: var(--muted); font-size: 14px; }
   .dropzone.over, .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
   .dropzone b { color: var(--text); font-size: 15px; }
+  .imgfile { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px; padding:8px 0; border-bottom:1px solid var(--border); }
+  .imgfile .nm { flex:1 1 100%; font-weight:500; display:flex; justify-content:space-between; }
+  .imgfile select { width:auto; }
+  .imgfile input[type=number] { width:52px; }
+  .imgfile .x { padding:0 8px; color:#dc2626; border:none; background:none; }
+  .thumbs { display:grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap:6px; margin:10px 0; }
+  .thumb { position:relative; aspect-ratio: 67/40; border:2px solid var(--accent); border-radius:6px; background:#fff; cursor:pointer; overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit:contain; }
+  .thumb.off { border-color: var(--border); opacity:.35; }
+  .thumb.off::after { content:"✕"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; color:#dc2626; }
+  .label img.pic { width:100%; height:100%; display:block; }
   .fileinfo { font-size: 14px; margin: 10px 0 0; display:flex; justify-content:space-between; align-items:center; gap:6px; }
 
   /* Designer */
@@ -112,6 +123,7 @@
       <h2>מה מדפיסים?</h2>
       <div class="seg" id="modeSeg" style="margin-bottom:10px">
         <button data-mode="excel">📊 מקובץ אקסל</button>
+        <button data-mode="images">🖼️ תמונות</button>
         <button data-mode="lines">שורה = מדבקה</button>
         <button data-mode="blocks">שורה ריקה מפרידה</button>
         <button data-mode="same">אותו טקסט לכולן</button>
@@ -132,6 +144,25 @@
           <select id="sheetSel" title="גיליון"></select>
         </div>
         <p class="hint">אחרי הטעינה מעצבים מדבקה אחת בצד שמאל, וכל שורה באקסל תודפס על מדבקה משלה באותו עיצוב.</p>
+      </div>
+
+      <div id="imagesBox" class="hidden">
+        <div class="dropzone" id="imgDrop">
+          <b>גררו לכאן תמונות</b><br>או לחצו לבחירה. אפשר תמונה בודדת או דף עם כמה מדבקות, והן ייחתכו אוטומטית
+          <input type="file" id="imgFile" accept="image/*" multiple hidden>
+        </div>
+        <div id="imgFiles"></div>
+        <div class="hint hidden" id="thumbsHint">לחיצה על מדבקה מוציאה אותה מההדפסה / מחזירה אותה:</div>
+        <div class="thumbs" id="thumbs"></div>
+        <label class="row">התאמת התמונה למדבקה
+          <select id="imgFit" style="width:150px">
+            <option value="contain">כל התמונה (בלי חיתוך)</option>
+            <option value="cover">מילוי מלא (חיתוך קצוות)</option>
+            <option value="fill">מתיחה למדבקה</option>
+          </select>
+        </label>
+        <label class="row">שוליים סביב התמונה (מ״מ) <input type="number" id="imgPad" min="0" max="10" step="0.5" value="1"></label>
+        <label class="row">למלא את כל הדף (שכפול חוזר) <input type="checkbox" id="fillPage"></label>
       </div>
 
       <label class="row">עותקים מכל מדבקה <input type="number" id="copies" min="1" max="100" value="1"></label>
@@ -238,7 +269,7 @@
     font: 'Heebo, Arial, sans-serif', size: 16, autofit: true, bold: false, align: 'center', pad: 3,
     borders: false, offX: 0, offY: 0,
     cols: 3, rows: 7, w: 67, h: 40, top: 10, left: 6, gapX: 0, gapY: 0,
-    design: []
+    design: [], imgFit: 'contain', imgPad: 1, fillPage: true
   };
   const KEY = 'madbekot-settings-v3';
   let S = JSON.parse(JSON.stringify(DEFAULTS));
@@ -250,7 +281,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   const $ = id => document.getElementById(id);
-  const fields = ['text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','left','gapX','gapY'];
+  const fields = ['imgFit','imgPad','fillPage','text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','left','gapX','gapY'];
   const MODE_HINTS = {
     lines: 'כל שורה היא מדבקה נפרדת. שורות ריקות מדולגות.',
     blocks: 'מדבקה יכולה להכיל כמה שורות. מפרידים בין מדבקות בשורה ריקה.',
@@ -266,11 +297,12 @@
   function loadToUI() {
     fields.forEach(f => { const el = $(f); if (el.type === 'checkbox') el.checked = !!S[f]; else el.value = S[f]; });
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
-    const ex = S.mode === 'excel';
+    const ex = S.mode === 'excel', im = S.mode === 'images', nt = ex || im;
+    $('imagesBox').classList.toggle('hidden', !im);
     $('modeHint').textContent = MODE_HINTS[S.mode] || '';
-    $('textBox').classList.toggle('hidden', ex);
-    $('textBtns').classList.toggle('hidden', ex);
-    $('textStyle').classList.toggle('hidden', ex);
+    $('textBox').classList.toggle('hidden', nt);
+    $('textBtns').classList.toggle('hidden', nt);
+    $('textStyle').classList.toggle('hidden', nt);
     $('excelBox').classList.toggle('hidden', !ex);
     $('designerPanel').classList.toggle('hidden', !ex || !rows.length);
   }
@@ -297,6 +329,8 @@
     let list;
     if (S.mode === 'excel') {
       list = rows.map(r => ({ row: r }));
+    } else if (S.mode === 'images') {
+      list = imgFiles.flatMap(f => f.pieces.filter(pc => pc.on).map(pc => ({ pic: pc.url })));
     } else {
       const t = S.text.replace(/\r/g, '');
       if (S.mode === 'same') {
@@ -312,6 +346,12 @@
     }
     const out = [];
     list.forEach(x => { for (let i = 0; i < c; i++) out.push(x); });
+    if (S.mode === 'images' && S.fillPage && out.length) {
+      const perPage = S.cols * S.rows, skip = Math.min(Math.max(1, Math.round(S.start)), perPage) - 1;
+      const target = Math.ceil((out.length + skip) / perPage) * perPage - skip;
+      const base = out.length;
+      for (let i = base; i < target; i++) out.push(out[i % base]);
+    }
     return out;
   }
 
@@ -386,7 +426,13 @@
           if (p === 0 && pos < start) { el.classList.add('used'); continue; }
           if (idx >= total) continue;
           const item = list[idx++];
-          if (ex) {
+          if (item && item.pic) {
+            el.style.padding = S.imgPad + 'mm';
+            const im = document.createElement('img');
+            im.className = 'pic'; im.src = item.pic; im.alt = '';
+            im.style.objectFit = S.imgFit;
+            el.appendChild(im);
+          } else if (ex) {
             buildFieldBoxes(el, item.row);
           } else {
             Object.assign(el.style, { padding: S.pad + 'mm', fontWeight: S.bold ? '700' : '400', textAlign: S.align });
@@ -402,6 +448,7 @@
     const used = start - 1;
     let msg;
     if (ex && !rows.length) msg = 'טרם נטען קובץ אקסל';
+    else if (S.mode === 'images' && !total) msg = 'טרם נטענו תמונות';
     else if (!total) msg = 'אין עדיין טקסט';
     else msg = `${total} מדבקות · ${pages} ${pages > 1 ? 'עמודים' : 'עמוד'}` + (used ? ` · ${used} מדולגות בעמוד הראשון` : '');
     $('stats').textContent = msg;
@@ -626,6 +673,172 @@
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
   $('sheetSel').addEventListener('change', e => loadSheet(e.target.value));
+
+  // ---------- Images ----------
+  let imgFiles = []; // {id, name, img, auto:{r,c}, how:'auto'|'grid'|'single', r, c, pieces:[{url,on}]}
+
+  function inkData(img) {
+    const sc = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    const ink = new Uint8Array(w * h);
+    for (let i = 0, j = 0; j < ink.length; i += 4, j++) {
+      ink[j] = d[i + 3] > 24 && (d[i] < 232 || d[i + 1] < 232 || d[i + 2] < 232) ? 1 : 0;
+    }
+    return { ink, w, h, sc };
+  }
+
+  // split a rectangle along an axis at the "valleys" (gutters) between stickers
+  function bands(D, x0, y0, x1, y1, axis) {
+    const len = axis === 'y' ? y1 - y0 : x1 - x0, span = axis === 'y' ? x1 - x0 : y1 - y0;
+    const raw = new Array(len).fill(0);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      if (D.ink[y * D.w + x]) raw[axis === 'y' ? y - y0 : x - x0]++;
+    }
+    const prof = raw.map((v, i) => { // light smoothing, as fraction of span
+      let s = 0, n = 0; for (let j = Math.max(0, i - 1); j <= Math.min(len - 1, i + 1); j++) { s += raw[j]; n++; }
+      return s / n / span;
+    });
+    let st = 0, en = len - 1;
+    while (st < len && prof[st] <= 0.006) st++;
+    while (en > st && prof[en] <= 0.006) en--;
+    if (st >= en) return [];
+    const sorted = prof.slice(st, en + 1).sort((p, q) => p - q);
+    const med = sorted[Math.floor(sorted.length / 2)];
+    const thr = Math.max(0.006, med * 0.22);
+    const cuts = [];
+    for (let i = st; i <= en; i++) {
+      if (prof[i] < thr) {
+        let j = i, best = i;
+        while (j <= en && prof[j] < thr) { if (prof[j] < prof[best]) best = j; j++; }
+        cuts.push(best); i = j;
+      }
+    }
+    const edges = [st, ...cuts, en + 1];
+    let segs = [];
+    for (let i = 0; i < edges.length - 1; i++) segs.push([edges[i], edges[i + 1]]);
+    const minSize = (en - st) * 0.06;
+    // merge too-small slivers into their neighbour
+    let changed = true;
+    while (changed && segs.length > 1) {
+      changed = false;
+      for (let i = 0; i < segs.length; i++) {
+        if (segs[i][1] - segs[i][0] < minSize) {
+          const j = i === 0 ? 1 : (i === segs.length - 1 ? i - 1 : (segs[i - 1][1] - segs[i - 1][0] < segs[i + 1][1] - segs[i + 1][0] ? i - 1 : i + 1));
+          const a = Math.min(i, j);
+          segs.splice(a, 2, [segs[a][0], segs[a + 1][1]]);
+          changed = true; break;
+        }
+      }
+    }
+    return segs.map(r => axis === 'y' ? [r[0] + y0, r[1] + y0] : [r[0] + x0, r[1] + x0]);
+  }
+
+  function trim(D, x0, y0, x1, y1) {
+    let a = x1, b = y1, c = x0, e = y0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (D.ink[y * D.w + x]) {
+      if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > e) e = y;
+    }
+    if (c < a) return [x0, y0, x1, y1];
+    return [a, b, c + 1, e + 1];
+  }
+
+  function detectCells(D) {
+    const rowsB = bands(D, 0, 0, D.w, D.h, 'y');
+    const cells = [];
+    rowsB.forEach(([y0, y1]) => {
+      bands(D, 0, y0, D.w, y1, 'x').forEach(([x0, x1]) => cells.push(trim(D, x0, y0, x1, y1)));
+    });
+    const maxCols = rowsB.reduce((m, [y0, y1]) => Math.max(m, bands(D, 0, y0, D.w, y1, 'x').length), 0);
+    return { cells, r: rowsB.length, c: maxCols };
+  }
+
+  function gridCells(D, r, c) {
+    const [bx0, by0, bx1, by1] = trim(D, 0, 0, D.w, D.h);
+    const cw = (bx1 - bx0) / c, ch = (by1 - by0) / r, cells = [];
+    for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) {
+      const x0 = Math.round(bx0 + j * cw), y0 = Math.round(by0 + i * ch);
+      cells.push(trim(D, x0, y0, Math.round(x0 + cw), Math.round(y0 + ch)));
+    }
+    return cells;
+  }
+
+  function cut(f) {
+    const D = f.D;
+    let cells;
+    if (f.how === 'single') cells = [trim(D, 0, 0, D.w, D.h)];
+    else if (f.how === 'grid') cells = gridCells(D, Math.max(1, f.r), Math.max(1, f.c));
+    else cells = f.autoCells.length ? f.autoCells : [trim(D, 0, 0, D.w, D.h)];
+    const W = f.img.naturalWidth, H = f.img.naturalHeight;
+    f.pieces = cells.map(([x0, y0, x1, y1]) => {
+      const pad = 2;
+      const sx = Math.max(0, Math.floor((x0 - pad) / D.sc)), sy = Math.max(0, Math.floor((y0 - pad) / D.sc));
+      const ex = Math.min(W, Math.ceil((x1 + pad) / D.sc)), ey = Math.min(H, Math.ceil((y1 + pad) / D.sc));
+      const cv = document.createElement('canvas'); cv.width = ex - sx; cv.height = ey - sy;
+      cv.getContext('2d').drawImage(f.img, sx, sy, ex - sx, ey - sy, 0, 0, ex - sx, ey - sy);
+      return { url: cv.toDataURL('image/png'), on: true };
+    });
+  }
+
+  function renderImgFiles() {
+    const box = $('imgFiles'); box.innerHTML = '';
+    imgFiles.forEach(f => {
+      const row = document.createElement('div'); row.className = 'imgfile';
+      row.innerHTML = `<div class="nm"><span>🖼️ ${f.name.replace(/[<>&]/g, '')}</span><button class="x" title="הסרה">✕</button></div>
+        <select><option value="auto">חיתוך אוטומטי (${f.autoCells.length})</option><option value="grid">רשת ידנית</option><option value="single">תמונה אחת שלמה</option></select>
+        <span class="g">שורות <input type="number" min="1" max="20" class="r"> עמודות <input type="number" min="1" max="20" class="c"></span>
+        <span style="color:var(--muted)">→ ${f.pieces.length} מדבקות</span>`;
+      const sel = row.querySelector('select'); sel.value = f.how;
+      const g = row.querySelector('.g'); g.style.display = f.how === 'grid' ? '' : 'none';
+      row.querySelector('.r').value = f.r; row.querySelector('.c').value = f.c;
+      sel.addEventListener('change', () => { f.how = sel.value; recut(f); });
+      row.querySelector('.r').addEventListener('change', e => { f.r = parseInt(e.target.value, 10) || 1; recut(f); });
+      row.querySelector('.c').addEventListener('change', e => { f.c = parseInt(e.target.value, 10) || 1; recut(f); });
+      row.querySelector('.x').addEventListener('click', () => { imgFiles = imgFiles.filter(x => x !== f); refreshImages(); });
+      box.appendChild(row);
+    });
+    const th = $('thumbs'); th.innerHTML = '';
+    imgFiles.forEach(f => f.pieces.forEach(pc => {
+      const t = document.createElement('div'); t.className = 'thumb' + (pc.on ? '' : ' off');
+      const im = document.createElement('img'); im.src = pc.url; t.appendChild(im);
+      t.addEventListener('click', () => { pc.on = !pc.on; t.classList.toggle('off', !pc.on); render(); });
+      th.appendChild(t);
+    }));
+    $('thumbsHint').classList.toggle('hidden', !imgFiles.length);
+  }
+  function recut(f) { cut(f); refreshImages(); }
+  function refreshImages() { renderImgFiles(); render(); }
+
+  function addImageFiles(files) {
+    [...files].filter(f => /^image\//.test(f.type)).forEach(file => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const D = inkData(img);
+        const det = detectCells(D);
+        const f = { name: file.name, img, D, autoCells: det.cells, how: 'auto', r: det.r || 1, c: det.c || 1, pieces: [] };
+        cut(f);
+        imgFiles.push(f);
+        if (S.mode !== 'images') { S.mode = 'images'; save(); loadToUI(); }
+        refreshImages();
+      };
+      img.onerror = () => alert('לא הצלחתי לפתוח את התמונה ' + file.name);
+      img.src = url;
+    });
+  }
+  const imgDrop = $('imgDrop');
+  imgDrop.addEventListener('click', () => $('imgFile').click());
+  $('imgFile').addEventListener('change', e => { addImageFiles(e.target.files); e.target.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => imgDrop.addEventListener(ev, e => { e.preventDefault(); imgDrop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => imgDrop.addEventListener(ev, e => { e.preventDefault(); imgDrop.classList.remove('over'); }));
+  imgDrop.addEventListener('drop', e => addImageFiles(e.dataTransfer.files));
+  document.addEventListener('paste', e => {
+    if (S.mode !== 'images') return;
+    const fl = [...(e.clipboardData?.files || [])];
+    if (fl.length) { addImageFiles(fl); e.preventDefault(); }
+  });
 
   // ---------- general wiring ----------
   let t;
