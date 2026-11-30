@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הדפסת מדבקות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Frank+Ruhl+Libre:wght@400;700&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f4f6; --panel: #ffffff; --text: #1f2937; --muted: #6b7280;
+    --border: #d1d5db; --accent: #2563eb; --accent-soft: #dbeafe; --used: #e5e7eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111827; --panel: #1f2937; --text: #f3f4f6; --muted: #9ca3af;
+      --border: #374151; --accent: #60a5fa; --accent-soft: #1e3a5f; --used: #374151;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Heebo, Arial, sans-serif; }
+  header { padding: 14px 16px; background: var(--panel); border-bottom: 1px solid var(--border); display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { margin: 0; font-size: 20px; }
+  header .sub { color: var(--muted); font-size: 14px; }
+  header .spacer { flex: 1; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 7px 12px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; padding: 9px 18px; }
+  button:hover { filter: brightness(0.97); }
+  main { display: grid; grid-template-columns: 380px 1fr; gap: 16px; padding: 16px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .panel h2 { font-size: 16px; margin: 0 0 10px; }
+  label.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; font-size: 14px; }
+  label.row input[type=number], label.row select { width: 110px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; }
+  textarea { width: 100%; min-height: 220px; resize: vertical; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 15px; background: var(--panel); color: var(--text); }
+  .hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .seg { display:flex; gap:4px; }
+  .seg button.on { background: var(--accent-soft); border-color: var(--accent); }
+  details summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+  .stats { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+  /* Preview */
+  #previewWrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .pageLabel { color: var(--muted); font-size: 13px; margin-bottom: -10px; }
+  .scaler { position: relative; }
+  .sheet {
+    position: relative; width: 210mm; height: 297mm; background: #fff; color: #000;
+    box-shadow: 0 2px 12px rgba(0,0,0,.18); transform-origin: top right; overflow: hidden;
+  }
+  .label {
+    position: absolute; display: flex; flex-direction: column; justify-content: center;
+    overflow: hidden; line-height: 1.2; white-space: pre-wrap; word-break: break-word;
+  }
+  .label .inner { width: 100%; }
+  .screen .label { outline: 1px dashed #c7cdd6; outline-offset: -0.5px; cursor: pointer; }
+  .screen .label:hover { outline: 2px solid var(--accent); }
+  .screen .label.used { background: repeating-linear-gradient(45deg, #f1f1f1, #f1f1f1 6px, #e4e4e4 6px, #e4e4e4 12px); }
+  .screen .label.used::after { content: "בשימוש"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#9a9a9a; font-size: 12pt; font-family: Heebo, sans-serif; }
+  .borders .label { outline: 0.2mm solid #999 !important; }
+
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    header, .controls, .pageLabel, .noprint { display: none !important; }
+    main { display: block; padding: 0; }
+    #previewWrap { display: block; gap: 0; }
+    .scaler { width: auto !important; height: auto !important; }
+    .sheet { transform: none !important; box-shadow: none; page-break-after: always; break-after: page; }
+    .sheet:last-child { page-break-after: auto; break-after: auto; }
+    .screen .label { outline: none; }
+    .screen .label.used { background: none; }
+    .screen .label.used::after { content: none; }
+    .borders .label { outline: 0.2mm solid #999 !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>הדפסת מדבקות</h1>
+  <span class="sub">דף A4 · 21 מדבקות (3×7) · 70×40 מ״מ</span>
+  <span class="spacer"></span>
+  <button class="primary" id="printBtn">🖨️ הדפסה</button>
+</header>
+
+<main>
+  <div class="controls">
+    <section class="panel">
+      <h2>טקסט המדבקות</h2>
+      <div class="seg" id="modeSeg" style="margin-bottom:8px">
+        <button data-mode="lines">שורה = מדבקה</button>
+        <button data-mode="blocks">שורה ריקה מפרידה</button>
+        <button data-mode="same">אותו טקסט לכולן</button>
+      </div>
+      <textarea id="text" placeholder="הקלידו או הדביקו כאן (למשל מאקסל)…"></textarea>
+      <p class="hint" id="modeHint"></p>
+      <label class="row">עותקים מכל מדבקה <input type="number" id="copies" min="1" max="100" value="1"></label>
+      <label class="row">להתחיל ממדבקה מספר <input type="number" id="start" min="1" max="21" value="1"></label>
+      <p class="hint">טיפ: אפשר ללחוץ על מדבקה בתצוגה כדי להתחיל ממנה (לדף שחלק מהמדבקות בו כבר נוצלו).</p>
+      <div class="stats" id="stats"></div>
+      <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap">
+        <button id="numberBtn">מספור 1–21</button>
+        <button id="clearBtn">ניקוי</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>עיצוב</h2>
+      <label class="row">גופן
+        <select id="font">
+          <option value="Heebo, Arial, sans-serif">Heebo</option>
+          <option value="Rubik, Arial, sans-serif">Rubik</option>
+          <option value="'Frank Ruhl Libre', David, serif">פרנק רוהל</option>
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="David, 'Times New Roman', serif">David</option>
+        </select>
+      </label>
+      <label class="row">גודל גופן (pt) <input type="number" id="size" min="6" max="72" value="16"></label>
+      <label class="row">הקטנה אוטומטית כשהטקסט ארוך <input type="checkbox" id="autofit" checked></label>
+      <label class="row">מודגש <input type="checkbox" id="bold"></label>
+      <label class="row">יישור
+        <select id="align">
+          <option value="center">מרכז</option>
+          <option value="right">ימין</option>
+          <option value="left">שמאל</option>
+        </select>
+      </label>
+      <label class="row">שוליים פנימיים (מ״מ) <input type="number" id="pad" min="0" max="15" step="0.5" value="3"></label>
+    </section>
+
+    <section class="panel">
+      <details>
+        <summary>כיול הדפסה ומידות הדף</summary>
+        <p class="hint">הדפיסו קודם על דף רגיל עם "מסגרות", הניחו אותו מעל דף המדבקות מול האור, ותקנו את ההזזה. בחלון ההדפסה יש לבחור <b>קנה מידה 100% / גודל בפועל</b> ושוליים <b>ללא</b>.</p>
+        <label class="row">הדפסת מסגרות (לבדיקה) <input type="checkbox" id="borders"></label>
+        <label class="row">הזזה אופקית (מ״מ, + = ימינה) <input type="number" id="offX" step="0.5" value="0"></label>
+        <label class="row">הזזה אנכית (מ״מ, + = למטה) <input type="number" id="offY" step="0.5" value="0"></label>
+        <hr style="border:none;border-top:1px solid var(--border)">
+        <label class="row">עמודות <input type="number" id="cols" min="1" max="10" value="3"></label>
+        <label class="row">שורות <input type="number" id="rows" min="1" max="20" value="7"></label>
+        <label class="row">רוחב מדבקה (מ״מ) <input type="number" id="w" step="0.1" value="70"></label>
+        <label class="row">גובה מדבקה (מ״מ) <input type="number" id="h" step="0.1" value="40"></label>
+        <label class="row">שוליים עליונים (מ״מ) <input type="number" id="top" step="0.1" value="8.5"></label>
+        <label class="row">שוליים מימין (מ״מ) <input type="number" id="right" step="0.1" value="0"></label>
+        <label class="row">רווח בין עמודות (מ״מ) <input type="number" id="gapX" step="0.1" value="0"></label>
+        <label class="row">רווח בין שורות (מ״מ) <input type="number" id="gapY" step="0.1" value="0"></label>
+        <button id="resetBtn">איפוס להגדרות ברירת מחדל</button>
+      </details>
+    </section>
+  </div>
+
+  <div id="previewWrap"></div>
+</main>
+
+<script>
+(function () {
+  const DEFAULTS = {
+    mode: 'lines', text: '', copies: 1, start: 1,
+    font: 'Heebo, Arial, sans-serif', size: 16, autofit: true, bold: false, align: 'center', pad: 3,
+    borders: false, offX: 0, offY: 0,
+    cols: 3, rows: 7, w: 70, h: 40, top: 8.5, right: 0, gapX: 0, gapY: 0
+  };
+  const KEY = 'madbekot-settings-v1';
+  let S = Object.assign({}, DEFAULTS);
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  const $ = id => document.getElementById(id);
+  const fields = ['text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','right','gapX','gapY'];
+  const MODE_HINTS = {
+    lines: 'כל שורה היא מדבקה נפרדת. שורות ריקות מדולגות.',
+    blocks: 'מדבקה יכולה להכיל כמה שורות. מפרידים בין מדבקות בשורה ריקה.',
+    same: 'הטקסט (גם כמה שורות) יודפס על כל המדבקות בדף, החל מנקודת ההתחלה.'
+  };
+
+  function loadToUI() {
+    fields.forEach(f => {
+      const el = $(f);
+      if (el.type === 'checkbox') el.checked = !!S[f]; else el.value = S[f];
+    });
+    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+    $('modeHint').textContent = MODE_HINTS[S.mode];
+  }
+
+  function readUI() {
+    fields.forEach(f => {
+      const el = $(f);
+      if (el.type === 'checkbox') S[f] = el.checked;
+      else if (el.type === 'number') { const v = parseFloat(el.value); S[f] = isNaN(v) ? DEFAULTS[f] : v; }
+      else S[f] = el.value;
+    });
+  }
+
+  function items() {
+    const t = S.text.replace(/\r/g, '');
+    let list;
+    if (S.mode === 'same') {
+      const txt = t.trim();
+      if (!txt) return [];
+      const perPage = S.cols * S.rows;
+      const n = Math.max(1, perPage - (S.start - 1)) ;
+      return Array(n * Math.max(1, Math.round(S.copies))).fill(txt);
+    } else if (S.mode === 'blocks') {
+      list = t.split(/\n\s*\n/).map(s => s.replace(/^\n+|\n+$/g, '')).filter(s => s.trim());
+    } else {
+      list = t.split('\n').map(s => s.trim()).filter(Boolean).map(s => s.replace(/\t+/g, '  '));
+    }
+    const c = Math.max(1, Math.round(S.copies));
+    const out = [];
+    list.forEach(x => { for (let i = 0; i < c; i++) out.push(x); });
+    return out;
+  }
+
+  function fit(el) {
+    const inner = el.firstChild;
+    let size = S.size;
+    inner.style.fontSize = size + 'pt';
+    if (!S.autofit) return;
+    let guard = 0;
+    while ((inner.scrollHeight > el.clientHeight || inner.scrollWidth > el.clientWidth) && size > 5 && guard++ < 80) {
+      size -= 0.5;
+      inner.style.fontSize = size + 'pt';
+    }
+  }
+
+  function render() {
+    const wrap = $('previewWrap');
+    wrap.innerHTML = '';
+    const perPage = S.cols * S.rows;
+    const start = Math.min(Math.max(1, Math.round(S.start)), perPage);
+    const list = items();
+    const total = list.length;
+    const pages = Math.max(1, Math.ceil((total + start - 1) / perPage));
+
+    const availW = Math.min(wrap.clientWidth || 800, 820);
+    const pxPerMm = 96 / 25.4;
+    const scale = Math.min(1, (availW - 4) / (210 * pxPerMm));
+
+    let idx = 0;
+    for (let p = 0; p < pages; p++) {
+      const lbl = document.createElement('div');
+      lbl.className = 'pageLabel';
+      lbl.textContent = pages > 1 ? `עמוד ${p + 1} מתוך ${pages}` : 'תצוגה מקדימה';
+      wrap.appendChild(lbl);
+
+      const scaler = document.createElement('div');
+      scaler.className = 'scaler';
+      scaler.style.width = (210 * pxPerMm * scale) + 'px';
+      scaler.style.height = (297 * pxPerMm * scale) + 'px';
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet screen' + (S.borders ? ' borders' : '');
+      sheet.style.transform = `scale(${scale})`;
+      sheet.style.position = 'absolute';
+      sheet.style.top = '0'; sheet.style.right = '0';
+      scaler.appendChild(sheet);
+      wrap.appendChild(scaler);
+
+      for (let r = 0; r < S.rows; r++) {
+        for (let c = 0; c < S.cols; c++) {
+          const pos = r * S.cols + c + 1; // 1-based, RTL order: first label at top-right
+          const el = document.createElement('div');
+          el.className = 'label';
+          el.style.width = S.w + 'mm';
+          el.style.height = S.h + 'mm';
+          el.style.right = (S.right + c * (S.w + S.gapX) - S.offX) + 'mm';
+          el.style.top = (S.top + r * (S.h + S.gapY) + S.offY) + 'mm';
+          el.style.padding = S.pad + 'mm';
+          el.style.fontFamily = S.font;
+          el.style.fontWeight = S.bold ? '700' : '400';
+          el.style.textAlign = S.align;
+          el.title = 'מדבקה ' + pos + ' — לחיצה: להתחיל מכאן';
+          const inner = document.createElement('div');
+          inner.className = 'inner';
+          el.appendChild(inner);
+          if (p === 0 && pos < start) {
+            el.classList.add('used');
+          } else if (idx < total) {
+            inner.textContent = list[idx++];
+          }
+          el.addEventListener('click', () => { S.start = pos; $('start').value = pos; save(); render(); });
+          sheet.appendChild(el);
+          if (inner.textContent) fit(el);
+        }
+      }
+    }
+    const used = start - 1;
+    $('stats').textContent = total
+      ? `${total} מדבקות · ${pages} ${pages > 1 ? 'עמודים' : 'עמוד'}` + (used ? ` · ${used} מדבקות מדולגות בעמוד הראשון` : '')
+      : 'אין עדיין טקסט';
+  }
+
+  let t;
+  function onChange() { readUI(); save(); clearTimeout(t); t = setTimeout(render, 120); }
+  fields.forEach(f => { $(f).addEventListener('input', onChange); $(f).addEventListener('change', onChange); });
+
+  document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => {
+    S.mode = b.dataset.mode; loadToUI(); save(); render();
+  }));
+  $('printBtn').addEventListener('click', () => window.print());
+  $('clearBtn').addEventListener('click', () => { S.text = ''; S.start = 1; loadToUI(); save(); render(); });
+  $('numberBtn').addEventListener('click', () => {
+    S.mode = 'lines';
+    S.text = Array.from({ length: S.cols * S.rows }, (_, i) => String(i + 1)).join('\n');
+    loadToUI(); save(); render();
+  });
+  $('resetBtn').addEventListener('click', () => {
+    const keep = { text: S.text, mode: S.mode };
+    S = Object.assign({}, DEFAULTS, keep); loadToUI(); save(); render();
+  });
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+  loadToUI();
+  render();
+})();
+</script>
+</body>
+</html>
