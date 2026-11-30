@@ -78,7 +78,7 @@
 <body>
 <header>
   <h1>הדפסת מדבקות</h1>
-  <span class="sub">דף A4 · 21 מדבקות (3×7) · 70×40 מ״מ</span>
+  <span class="sub">דף A4 · 21 מדבקות (3×7) · 67×40 מ״מ</span>
   <span class="spacer"></span>
   <button class="primary" id="printBtn">🖨️ הדפסה</button>
 </header>
@@ -138,10 +138,10 @@
         <hr style="border:none;border-top:1px solid var(--border)">
         <label class="row">עמודות <input type="number" id="cols" min="1" max="10" value="3"></label>
         <label class="row">שורות <input type="number" id="rows" min="1" max="20" value="7"></label>
-        <label class="row">רוחב מדבקה (מ״מ) <input type="number" id="w" step="0.1" value="70"></label>
+        <label class="row">רוחב מדבקה (מ״מ) <input type="number" id="w" step="0.1" value="67"></label>
         <label class="row">גובה מדבקה (מ״מ) <input type="number" id="h" step="0.1" value="40"></label>
-        <label class="row">שוליים עליונים (מ״מ) <input type="number" id="top" step="0.1" value="8.5"></label>
-        <label class="row">שוליים מימין (מ״מ) <input type="number" id="right" step="0.1" value="0"></label>
+        <label class="row">שוליים עליונים (מ״מ) <input type="number" id="top" step="0.1" value="10"></label>
+        <label class="row">שוליים צידיים משמאל (מ״מ) <input type="number" id="left" step="0.1" value="6"></label>
         <label class="row">רווח בין עמודות (מ״מ) <input type="number" id="gapX" step="0.1" value="0"></label>
         <label class="row">רווח בין שורות (מ״מ) <input type="number" id="gapY" step="0.1" value="0"></label>
         <button id="resetBtn">איפוס להגדרות ברירת מחדל</button>
@@ -158,15 +158,15 @@
     mode: 'lines', text: '', copies: 1, start: 1,
     font: 'Heebo, Arial, sans-serif', size: 16, autofit: true, bold: false, align: 'center', pad: 3,
     borders: false, offX: 0, offY: 0,
-    cols: 3, rows: 7, w: 70, h: 40, top: 8.5, right: 0, gapX: 0, gapY: 0
+    cols: 3, rows: 7, w: 67, h: 40, top: 10, left: 6, gapX: 0, gapY: 0
   };
-  const KEY = 'madbekot-settings-v1';
+  const KEY = 'madbekot-settings-v2';
   let S = Object.assign({}, DEFAULTS);
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   const $ = id => document.getElementById(id);
-  const fields = ['text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','right','gapX','gapY'];
+  const fields = ['text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','left','gapX','gapY'];
   const MODE_HINTS = {
     lines: 'כל שורה היא מדבקה נפרדת. שורות ריקות מדולגות.',
     blocks: 'מדבקה יכולה להכיל כמה שורות. מפרידים בין מדבקות בשורה ריקה.',
@@ -262,7 +262,7 @@
           el.className = 'label';
           el.style.width = S.w + 'mm';
           el.style.height = S.h + 'mm';
-          el.style.right = (S.right + c * (S.w + S.gapX) - S.offX) + 'mm';
+          el.style.left = (S.left + (S.cols - 1 - c) * (S.w + S.gapX) + S.offX) + 'mm';
           el.style.top = (S.top + r * (S.h + S.gapY) + S.offY) + 'mm';
           el.style.padding = S.pad + 'mm';
           el.style.fontFamily = S.font;
