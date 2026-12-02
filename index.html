@@ -52,10 +52,20 @@
   .imgfile input[type=number] { width:52px; }
   .imgfile .x { padding:0 8px; color:#dc2626; border:none; background:none; }
   .thumbs { display:grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap:6px; margin:10px 0; }
-  .thumb { position:relative; aspect-ratio: 67/40; border:2px solid var(--accent); border-radius:6px; background:#fff; cursor:pointer; overflow:hidden; }
-  .thumb img { width:100%; height:100%; object-fit:contain; }
-  .thumb.off { border-color: var(--border); opacity:.35; }
-  .thumb.off::after { content:"✕"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; color:#dc2626; }
+  .thumbs { max-height: 420px; overflow-y: auto; padding: 2px; }
+  .thumb { position:relative; aspect-ratio: 67/40; border:2px solid var(--border); border-radius:6px; background:#fff; cursor:pointer; overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit:contain; opacity:.55; }
+  .thumb.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .thumb.on img { opacity:1; }
+  .thumb.on::before { content:"✓"; position:absolute; top:2px; right:2px; width:18px; height:18px; border-radius:50%; background: var(--accent); color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center; z-index:1; }
+  .thumb .del { position:absolute; top:2px; left:2px; width:20px; height:20px; padding:0; border-radius:50%; border:none; background:rgba(220,38,38,.9); color:#fff; font-size:12px; line-height:20px; display:none; z-index:1; }
+  .thumb:hover .del { display:block; }
+  @media (hover: none) { .thumb .del { display:block; } }
+  .libHead { display:flex; justify-content:space-between; align-items:baseline; margin-top:14px; }
+  .libHead h3 { margin:0; font-size:15px; }
+  .libBtns { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .libBtns button { font-size:13px; padding:6px 10px; }
+  .libBtns button.rand { background: var(--accent-soft); border-color: var(--accent); font-weight:700; }
   .label img.pic { width:100%; height:100%; display:block; }
   .fileinfo { font-size: 14px; margin: 10px 0 0; display:flex; justify-content:space-between; align-items:center; gap:6px; }
 
@@ -152,8 +162,19 @@
           <input type="file" id="imgFile" accept="image/*" multiple hidden>
         </div>
         <div id="imgFiles"></div>
-        <div class="hint hidden" id="thumbsHint">לחיצה על מדבקה מוציאה אותה מההדפסה / מחזירה אותה:</div>
+        <div class="libHead"><h3>📚 המאגר שלי</h3><span class="hint" id="libCount"></span></div>
+        <div class="libBtns">
+          <button class="rand" id="randBtn">🎲 דף אקראי מהמאגר</button>
+          <button id="selAll">בחירת הכל</button>
+          <button id="selNone">ניקוי הבחירה</button>
+        </div>
+        <div class="hint" id="libHint">כל תמונה שמעלים נשמרת כאן אוטומטית. לחיצה על מדבקה מוסיפה אותה להדפסה או מוציאה ממנה. ✕ מוחק אותה מהמאגר.</div>
         <div class="thumbs" id="thumbs"></div>
+        <div class="libBtns">
+          <button id="exportLib" title="שמירת כל המאגר לקובץ במחשב">💾 גיבוי המאגר לקובץ</button>
+          <button id="importLib" title="טעינת מאגר מקובץ גיבוי (גם במחשב אחר)">📂 שחזור מגיבוי</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
         <label class="row">התאמת התמונה למדבקה
           <select id="imgFit" style="width:150px">
             <option value="contain">כל התמונה (בלי חיתוך)</option>
@@ -269,7 +290,7 @@
     font: 'Heebo, Arial, sans-serif', size: 16, autofit: true, bold: false, align: 'center', pad: 3,
     borders: false, offX: 0, offY: 0,
     cols: 3, rows: 7, w: 67, h: 40, top: 10, left: 6, gapX: 0, gapY: 0,
-    design: [], imgFit: 'contain', imgPad: 1, fillPage: true
+    design: [], sel: [], imgFit: 'contain', imgPad: 1, fillPage: true
   };
   const KEY = 'madbekot-settings-v3';
   let S = JSON.parse(JSON.stringify(DEFAULTS));
@@ -278,6 +299,7 @@
     if (saved) S = Object.assign(S, saved);
   } catch (e) {}
   if (!Array.isArray(S.design)) S.design = [];
+  if (!Array.isArray(S.sel)) S.sel = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   const $ = id => document.getElementById(id);
@@ -330,7 +352,7 @@
     if (S.mode === 'excel') {
       list = rows.map(r => ({ row: r }));
     } else if (S.mode === 'images') {
-      list = imgFiles.flatMap(f => f.pieces.filter(pc => pc.on).map(pc => ({ pic: pc.url })));
+      list = S.sel.map(id => libMap.get(id)).filter(Boolean).map(x => ({ pic: x.url }));
     } else {
       const t = S.text.replace(/\r/g, '');
       if (S.mode === 'same') {
@@ -448,7 +470,7 @@
     const used = start - 1;
     let msg;
     if (ex && !rows.length) msg = 'טרם נטען קובץ אקסל';
-    else if (S.mode === 'images' && !total) msg = 'טרם נטענו תמונות';
+    else if (S.mode === 'images' && !total) msg = lib.length ? 'לא נבחרו מדבקות מהמאגר' : 'טרם נטענו תמונות';
     else if (!total) msg = 'אין עדיין טקסט';
     else msg = `${total} מדבקות · ${pages} ${pages > 1 ? 'עמודים' : 'עמוד'}` + (used ? ` · ${used} מדולגות בעמוד הראשון` : '');
     $('stats').textContent = msg;
@@ -675,7 +697,136 @@
   $('sheetSel').addEventListener('change', e => loadSheet(e.target.value));
 
   // ---------- Images ----------
-  let imgFiles = []; // {id, name, img, auto:{r,c}, how:'auto'|'grid'|'single', r, c, pieces:[{url,on}]}
+  let imgFiles = []; // uploads of this visit: {name, img, D, autoCells, how, r, c, ids}
+
+  // ---------- sticker library (IndexedDB, stays in this browser) ----------
+  let lib = [], libMap = new Map();
+  const DB = (() => {
+    let dbp;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open('madbekot-library', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('stickers', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    }));
+    const tx = async (mode, fn) => {
+      const db = await open();
+      return new Promise((res, rej) => {
+        const t = db.transaction('stickers', mode);
+        const req = fn(t.objectStore('stickers'));
+        t.oncomplete = () => res(req ? req.result : undefined);
+        t.onerror = () => rej(t.error);
+        t.onabort = () => rej(t.error);
+      });
+    };
+    return {
+      all: () => tx('readonly', st => st.getAll()),
+      put: items => tx('readwrite', st => { items.forEach(i => st.put(i)); }),
+      del: ids => tx('readwrite', st => { ids.forEach(id => st.delete(id)); })
+    };
+  })();
+  const dbFail = err => alert('שמירה במאגר נכשלה (ייתכן שהדפדפן במצב פרטי או שהאחסון מלא).\n' + (err && err.message || ''));
+
+  function hashId(str) {
+    let h1 = 0x811c9dc5, h2 = 0x1b873593;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822507);
+    }
+    return 's' + (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36) + str.length.toString(36);
+  }
+  function setLib(arr) {
+    lib = arr.sort((a, b) => b.added - a.added);
+    libMap = new Map(lib.map(x => [x.id, x]));
+  }
+  async function addToLib(entries) {
+    const fresh = entries.filter(e => !libMap.has(e.id));
+    setLib(lib.concat(fresh));
+    try { await DB.put(fresh); } catch (e) { dbFail(e); }
+  }
+  async function removeFromLib(ids) {
+    const set = new Set(ids);
+    setLib(lib.filter(x => !set.has(x.id)));
+    S.sel = S.sel.filter(id => !set.has(id)); save();
+    try { await DB.del(ids); } catch (e) { dbFail(e); }
+  }
+
+  function renderLib() {
+    const th = $('thumbs'); th.innerHTML = '';
+    const selSet = new Set(S.sel);
+    lib.forEach(x => {
+      const t = document.createElement('div'); t.className = 'thumb' + (selSet.has(x.id) ? ' on' : '');
+      t.title = x.name || '';
+      const im = document.createElement('img'); im.src = x.url; im.loading = 'lazy'; t.appendChild(im);
+      const d = document.createElement('button'); d.className = 'del'; d.textContent = '✕'; d.title = 'מחיקה מהמאגר';
+      d.addEventListener('click', async e => {
+        e.stopPropagation();
+        if (!confirm('למחוק את המדבקה מהמאגר לצמיתות?')) return;
+        await removeFromLib([x.id]); renderLib(); render();
+      });
+      t.appendChild(d);
+      t.addEventListener('click', () => {
+        if (S.sel.includes(x.id)) S.sel = S.sel.filter(id => id !== x.id); else S.sel.push(x.id);
+        save(); t.classList.toggle('on', S.sel.includes(x.id)); updateLibCount(); render();
+      });
+      th.appendChild(t);
+    });
+    $('libHint').textContent = lib.length
+      ? 'לחיצה על מדבקה מוסיפה אותה להדפסה או מוציאה ממנה. ✕ מוחק אותה מהמאגר.'
+      : 'המאגר ריק. כל תמונה שתעלו תיחתך ותישמר כאן אוטומטית, גם לפעמים הבאות.';
+    updateLibCount();
+  }
+  function updateLibCount() {
+    const n = S.sel.filter(id => libMap.has(id)).length;
+    $('libCount').textContent = lib.length ? `${lib.length} מדבקות · ${n} נבחרו להדפסה` : '';
+  }
+
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  $('randBtn').addEventListener('click', () => {
+    if (!lib.length) { alert('המאגר ריק. העלו קודם תמונה של מדבקות.'); return; }
+    const perPage = S.cols * S.rows, need = perPage - (Math.min(Math.max(1, Math.round(S.start)), perPage) - 1);
+    S.sel = shuffle(lib.map(x => x.id)).slice(0, need);
+    if (lib.length < need) { S.fillPage = true; $('fillPage').checked = true; }
+    S.copies = 1; $('copies').value = 1;
+    save(); renderLib(); render();
+  });
+  $('selAll').addEventListener('click', () => { S.sel = lib.map(x => x.id); save(); renderLib(); render(); });
+  $('selNone').addEventListener('click', () => { S.sel = []; save(); renderLib(); render(); });
+
+  $('exportLib').addEventListener('click', () => {
+    if (!lib.length) { alert('המאגר ריק.'); return; }
+    const blob = new Blob([JSON.stringify({ app: 'madbekot', version: 1, stickers: lib })], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'מאגר-מדבקות-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('importLib').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = async () => {
+      try {
+        const data = JSON.parse(r.result);
+        const items = (data.stickers || []).filter(x => x && typeof x.url === 'string' && /^data:image\//.test(x.url))
+          .map(x => ({ id: x.id || hashId(x.url), url: x.url, name: String(x.name || ''), added: Number(x.added) || Date.now() }));
+        const before = lib.length;
+        await addToLib(items);
+        renderLib(); render();
+        alert(`נוספו ${lib.length - before} מדבקות למאגר.`);
+      } catch (err) { alert('קובץ הגיבוי לא תקין.'); }
+    };
+    r.readAsText(f);
+  });
+
+  (async () => {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    try { setLib(await DB.all()); } catch (e) { setLib([]); }
+    renderLib(); render();
+  })();
+
 
   function inkData(img) {
     const sc = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -765,62 +916,64 @@
     return cells;
   }
 
-  function cut(f) {
+  async function cut(f) {
     const D = f.D;
     let cells;
     if (f.how === 'single') cells = [trim(D, 0, 0, D.w, D.h)];
     else if (f.how === 'grid') cells = gridCells(D, Math.max(1, f.r), Math.max(1, f.c));
     else cells = f.autoCells.length ? f.autoCells : [trim(D, 0, 0, D.w, D.h)];
-    const W = f.img.naturalWidth, H = f.img.naturalHeight;
-    f.pieces = cells.map(([x0, y0, x1, y1]) => {
+    const W = f.img.naturalWidth, H = f.img.naturalHeight, now = Date.now();
+    const entries = cells.map(([x0, y0, x1, y1], i) => {
       const pad = 2;
       const sx = Math.max(0, Math.floor((x0 - pad) / D.sc)), sy = Math.max(0, Math.floor((y0 - pad) / D.sc));
       const ex = Math.min(W, Math.ceil((x1 + pad) / D.sc)), ey = Math.min(H, Math.ceil((y1 + pad) / D.sc));
       const cv = document.createElement('canvas'); cv.width = ex - sx; cv.height = ey - sy;
       cv.getContext('2d').drawImage(f.img, sx, sy, ex - sx, ey - sy, 0, 0, ex - sx, ey - sy);
-      return { url: cv.toDataURL('image/png'), on: true };
+      const url = cv.toDataURL('image/png');
+      return { id: hashId(url), url, name: f.name + ' #' + (i + 1), added: now + (cells.length - i) };
     });
+    // a re-cut replaces the stickers this file put in the library
+    const newIds = new Set(entries.map(e => e.id));
+    const stale = (f.ids || []).filter(id => !newIds.has(id));
+    if (stale.length) await removeFromLib(stale);
+    await addToLib(entries);
+    f.ids = entries.map(e => e.id);
+    f.ids.forEach(id => { if (!S.sel.includes(id)) S.sel.push(id); });
+    save();
   }
 
   function renderImgFiles() {
     const box = $('imgFiles'); box.innerHTML = '';
     imgFiles.forEach(f => {
       const row = document.createElement('div'); row.className = 'imgfile';
-      row.innerHTML = `<div class="nm"><span>🖼️ ${f.name.replace(/[<>&]/g, '')}</span><button class="x" title="הסרה">✕</button></div>
+      row.innerHTML = `<div class="nm"><span>🖼️ ${f.name.replace(/[<>&]/g, '')} <span style="color:var(--muted);font-weight:400">· נשמר במאגר</span></span><button class="x" title="הסתרה מהרשימה (המדבקות נשארות במאגר)">✕</button></div>
         <select><option value="auto">חיתוך אוטומטי (${f.autoCells.length})</option><option value="grid">רשת ידנית</option><option value="single">תמונה אחת שלמה</option></select>
         <span class="g">שורות <input type="number" min="1" max="20" class="r"> עמודות <input type="number" min="1" max="20" class="c"></span>
-        <span style="color:var(--muted)">→ ${f.pieces.length} מדבקות</span>`;
+        <span style="color:var(--muted)">→ ${(f.ids || []).length} מדבקות</span>`;
       const sel = row.querySelector('select'); sel.value = f.how;
       const g = row.querySelector('.g'); g.style.display = f.how === 'grid' ? '' : 'none';
       row.querySelector('.r').value = f.r; row.querySelector('.c').value = f.c;
       sel.addEventListener('change', () => { f.how = sel.value; recut(f); });
       row.querySelector('.r').addEventListener('change', e => { f.r = parseInt(e.target.value, 10) || 1; recut(f); });
       row.querySelector('.c').addEventListener('change', e => { f.c = parseInt(e.target.value, 10) || 1; recut(f); });
-      row.querySelector('.x').addEventListener('click', () => { imgFiles = imgFiles.filter(x => x !== f); refreshImages(); });
+      row.querySelector('.x').addEventListener('click', () => { imgFiles = imgFiles.filter(x => x !== f); renderImgFiles(); });
       box.appendChild(row);
     });
-    const th = $('thumbs'); th.innerHTML = '';
-    imgFiles.forEach(f => f.pieces.forEach(pc => {
-      const t = document.createElement('div'); t.className = 'thumb' + (pc.on ? '' : ' off');
-      const im = document.createElement('img'); im.src = pc.url; t.appendChild(im);
-      t.addEventListener('click', () => { pc.on = !pc.on; t.classList.toggle('off', !pc.on); render(); });
-      th.appendChild(t);
-    }));
-    $('thumbsHint').classList.toggle('hidden', !imgFiles.length);
   }
-  function recut(f) { cut(f); refreshImages(); }
-  function refreshImages() { renderImgFiles(); render(); }
+  async function recut(f) { await cut(f); refreshImages(); }
+  function refreshImages() { renderImgFiles(); renderLib(); render(); }
 
   function addImageFiles(files) {
     [...files].filter(f => /^image\//.test(f.type)).forEach(file => {
       const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
+        URL.revokeObjectURL(url);
         const D = inkData(img);
         const det = detectCells(D);
-        const f = { name: file.name, img, D, autoCells: det.cells, how: 'auto', r: det.r || 1, c: det.c || 1, pieces: [] };
-        cut(f);
+        const f = { name: file.name, img, D, autoCells: det.cells, how: 'auto', r: det.r || 1, c: det.c || 1, ids: [] };
         imgFiles.push(f);
+        await cut(f);
         if (S.mode !== 'images') { S.mode = 'images'; save(); loadToUI(); }
         refreshImages();
       };
