@@ -203,6 +203,15 @@
   .screen .label.used { background: repeating-linear-gradient(45deg, #f4f3f8, #f4f3f8 6px, #e9e7f1 6px, #e9e7f1 12px); }
   .screen .label.used::after { content: "בשימוש"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #a19db5; font-size: 11pt; font-weight: 600; font-family: Heebo, sans-serif; }
   .borders .label { outline: 0.2mm solid #999 !important; }
+  .ruler { position: absolute; z-index: 5; color: #e00; font: 600 9pt Heebo, sans-serif; pointer-events: none; }
+  .ruler.h { height: 6mm; border-bottom: 0.3mm solid #e00; background: repeating-linear-gradient(to right, #e00 0 0.3mm, transparent 0.3mm 10mm) bottom / 100% 3mm no-repeat; }
+  .ruler.v { width: 6mm; border-left: 0.3mm solid #e00; background: repeating-linear-gradient(to bottom, #e00 0 0.3mm, transparent 0.3mm 10mm) left / 3mm 100% no-repeat; }
+  .ruler span { position: absolute; background: #fff; padding: 0 1mm; white-space: nowrap; }
+  .ruler.h span { top: -1mm; left: 50%; transform: translateX(-50%); }
+  .ruler.v span { top: 50%; left: 4mm; transform: rotate(90deg); transform-origin: left center; }
+  .ruler.h::after, .ruler.v::after { content: ""; position: absolute; background: #e00; }
+  .ruler.h::after { right: 0; bottom: 0; width: 0.3mm; height: 3mm; }
+  .ruler.v::after { bottom: 0; left: 0; width: 3mm; height: 0.3mm; }
 
   /* ---------- Designer ---------- */
   #designerPanel { width: 100%; margin-bottom: 0; }
@@ -259,7 +268,7 @@
     <div><h1>סטודיו מדבקות</h1><span class="sub">עיצוב והדפסה על דפי מדבקות</span></div>
   </div>
   <span class="spacer"></span>
-  <span class="sheetChip"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 9h16M4 15h16M9.3 2v20M14.7 2v20"/></svg> A4 · <b>21</b> מדבקות · 67×40 מ״מ</span>
+  <span class="sheetChip"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 9h16M4 15h16M9.3 2v20M14.7 2v20"/></svg> <span id="sheetChipTxt">A4</span></span>
   <button class="iconBtn ghost themeBtn" id="themeBtn" title="מצב בהיר / כהה" aria-label="מצב בהיר או כהה">
     <svg class="i moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
     <svg class="i sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -384,7 +393,7 @@
     <section class="panel">
       <details>
         <summary><span class="step">3</span>כיול הדפסה ומידות<svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <div class="callout"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div>הדפיסו קודם על דף רגיל עם "מסגרות", הניחו אותו על דף המדבקות מול האור ותקנו את ההזזה. בחלון ההדפסה: <b>קנה מידה 100%</b> ו<b>שוליים: ללא</b>.</div></div>
+        <div class="callout"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div>הדפיסו <b>דף בדיקה</b> על דף רגיל, הניחו אותו על דף המדבקות מול האור ותקנו את ההזזה. בחלון ההדפסה: <b>קנה מידה 100% / גודל בפועל</b>, <b>שוליים: ללא</b>, <b>נייר A4</b>.</div></div>
         <div class="fields">
           <label class="row">הדפסת מסגרות (לבדיקה) <input type="checkbox" id="borders"></label>
           <label class="row">הזזה אופקית (מ״מ, + ימינה) <input type="number" id="offX" step="0.5" value="0"></label>
@@ -394,14 +403,24 @@
         <div class="fields">
           <label class="row">עמודות <input type="number" id="cols" min="1" max="10" value="3"></label>
           <label class="row">שורות <input type="number" id="rows" min="1" max="20" value="7"></label>
-          <label class="row">רוחב מדבקה (מ״מ) <input type="number" id="w" step="0.1" value="67"></label>
-          <label class="row">גובה מדבקה (מ״מ) <input type="number" id="h" step="0.1" value="40"></label>
-          <label class="row">שוליים עליונים (מ״מ) <input type="number" id="top" step="0.1" value="10"></label>
-          <label class="row">שוליים צידיים משמאל (מ״מ) <input type="number" id="left" step="0.1" value="6"></label>
+          <label class="row">שוליים עליונים (מ״מ) <input type="number" id="top" step="0.1" value="9"></label>
+          <label class="row">שוליים תחתונים (מ״מ) <input type="number" id="bottom" step="0.1" value="9"></label>
+          <label class="row">שוליים מימין (מ״מ) <input type="number" id="right" step="0.1" value="5"></label>
+          <label class="row">שוליים משמאל (מ״מ) <input type="number" id="left" step="0.1" value="5"></label>
           <label class="row">רווח בין עמודות (מ״מ) <input type="number" id="gapX" step="0.1" value="0"></label>
           <label class="row">רווח בין שורות (מ״מ) <input type="number" id="gapY" step="0.1" value="0"></label>
         </div>
-        <div class="btnRow"><button id="resetBtn">איפוס לברירת המחדל</button></div>
+        <div class="callout" style="justify-content:space-between"><span>גודל כל מדבקה (מחושב):</span><b id="labelSize"></b></div>
+        <div class="subhead">תיקון קנה מידה של המדפסת</div>
+        <div class="fields">
+          <label class="row">רוחב (%) <input type="number" id="scaleX" step="0.1" min="80" max="120" value="100"></label>
+          <label class="row">גובה (%) <input type="number" id="scaleY" step="0.1" min="80" max="120" value="100"></label>
+        </div>
+        <p class="hint">בדף הבדיקה מודפס סרגל של 100 מ״מ. אם הוא יצא למשל 98 מ״מ, כתבו כאן 102 (100÷98).</p>
+        <div class="btnRow">
+          <button id="testBtn"><svg class="i" viewBox="0 0 24 24"><path d="M21.3 15.3 8.7 2.7a1 1 0 0 0-1.4 0L2.7 7.3a1 1 0 0 0 0 1.4l12.6 12.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4Z"/><path d="m7.5 10.5 2-2M10.5 13.5l2-2M13.5 16.5l2-2"/></svg>הדפסת דף בדיקה</button>
+          <button id="resetBtn">איפוס לברירת המחדל</button>
+        </div>
       </details>
     </section>
   </div>
@@ -461,21 +480,30 @@
     mode: 'lines', text: '', copies: 1, start: 1,
     font: 'Heebo, Arial, sans-serif', size: 16, autofit: true, bold: false, align: 'center', pad: 3,
     borders: false, offX: 0, offY: 0,
-    cols: 3, rows: 7, w: 67, h: 40, top: 10, left: 6, gapX: 0, gapY: 0,
+    cols: 3, rows: 7, w: 66.67, h: 39.86, top: 9, bottom: 9, left: 5, right: 5, gapX: 0, gapY: 0, scaleX: 100, scaleY: 100,
     design: [], sel: [], imgFit: 'contain', imgPad: 1, fillPage: true
   };
-  const KEY = 'madbekot-settings-v3';
+  const KEY = 'madbekot-settings-v4';
   let S = JSON.parse(JSON.stringify(DEFAULTS));
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('madbekot-settings-v2') || 'null');
+    let saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!saved) { // older version: keep preferences, but start from the new page geometry
+      saved = JSON.parse(localStorage.getItem('madbekot-settings-v3') || localStorage.getItem('madbekot-settings-v2') || 'null');
+      if (saved) ['w', 'h', 'top', 'left', 'bottom', 'right', 'offX', 'offY', 'gapX', 'gapY', 'cols', 'rows'].forEach(k => delete saved[k]);
+    }
     if (saved) S = Object.assign(S, saved);
   } catch (e) {}
+  function geom() {
+    S.w = Math.round((210 - S.left - S.right - S.gapX * (S.cols - 1)) / S.cols * 100) / 100;
+    S.h = Math.round((297 - S.top - S.bottom - S.gapY * (S.rows - 1)) / S.rows * 100) / 100;
+  }
+  geom();
   if (!Array.isArray(S.design)) S.design = [];
   if (!Array.isArray(S.sel)) S.sel = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   const $ = id => document.getElementById(id);
-  const fields = ['imgFit','imgPad','fillPage','text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','w','h','top','left','gapX','gapY'];
+  const fields = ['imgFit','imgPad','fillPage','text','copies','start','font','size','autofit','bold','align','pad','borders','offX','offY','cols','rows','top','bottom','left','right','gapX','gapY','scaleX','scaleY'];
   const MODE_HINTS = {
     lines: 'כל שורה היא מדבקה נפרדת. שורות ריקות מדולגות.',
     blocks: 'מדבקה יכולה להכיל כמה שורות. מפרידים בין מדבקות בשורה ריקה.',
@@ -574,7 +602,11 @@
   }
 
   // ---------- sheet preview ----------
+  let testing = false;
   function render() {
+    geom();
+    const ls = $('labelSize'); if (ls) ls.textContent = `${S.w} × ${S.h} מ״מ`;
+    $('sheetChipTxt').innerHTML = `A4 · <b>${S.cols * S.rows}</b> מדבקות · ${Math.round(S.w * 10) / 10}×${Math.round(S.h * 10) / 10} מ״מ`;
     const wrap = $('sheets');
     wrap.innerHTML = '';
     const perPage = S.cols * S.rows;
@@ -598,21 +630,27 @@
       scaler.style.width = (210 * pxPerMm * scale) + 'px';
       scaler.style.height = (297 * pxPerMm * scale) + 'px';
       const sheet = document.createElement('div');
-      sheet.className = 'sheet screen' + (S.borders ? ' borders' : '');
+      sheet.className = 'sheet screen' + (S.borders || testing ? ' borders' : '');
       sheet.style.transform = `scale(${scale})`;
       sheet.style.fontFamily = S.font;
       scaler.appendChild(sheet);
       wrap.appendChild(scaler);
+      if (testing && p === 0) {
+        sheet.insertAdjacentHTML('beforeend',
+          '<div class="ruler h" style="left:55mm;top:142mm;width:100mm"><span>100 מ״מ — מדדו בסרגל</span></div>' +
+          '<div class="ruler v" style="left:105mm;top:98.5mm;height:100mm"><span>100 מ״מ</span></div>');
+      }
 
       for (let r = 0; r < S.rows; r++) {
         for (let c = 0; c < S.cols; c++) {
           const pos = r * S.cols + c + 1; // first label = top-right
           const el = document.createElement('div');
           el.className = 'label';
+          const kx = S.scaleX / 100, ky = S.scaleY / 100;
           Object.assign(el.style, {
-            width: S.w + 'mm', height: S.h + 'mm',
-            left: (S.left + (S.cols - 1 - c) * (S.w + S.gapX) + S.offX) + 'mm',
-            top: (S.top + r * (S.h + S.gapY) + S.offY) + 'mm'
+            width: S.w * kx + 'mm', height: S.h * ky + 'mm',
+            left: ((S.left + (S.cols - 1 - c) * (S.w + S.gapX)) * kx + S.offX) + 'mm',
+            top: ((S.top + r * (S.h + S.gapY)) * ky + S.offY) + 'mm'
           });
           el.title = 'מדבקה ' + pos + ' — לחיצה: להתחיל מכאן';
           el.addEventListener('click', () => { S.start = pos; $('start').value = pos; save(); render(); });
@@ -1183,6 +1221,10 @@
     S.mode = b.dataset.mode; loadToUI(); save(); render(); if (S.mode === 'excel' && rows.length) renderDesigner();
   }));
   $('printBtn').addEventListener('click', () => window.print());
+  $('testBtn').addEventListener('click', () => {
+    testing = true; render();
+    setTimeout(() => { window.print(); testing = false; render(); }, 50);
+  });
   $('themeBtn').addEventListener('click', () => {
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
