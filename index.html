@@ -3,116 +3,249 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>הדפסת מדבקות</title>
+<title>סטודיו מדבקות</title>
+<meta name="theme-color" content="#5b4bff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235b4bff'/%3E%3Cstop offset='1' stop-color='%23c04bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M6 3h14l9 9v14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z' fill='url(%23g)'/%3E%3Cpath d='M20 3v6a3 3 0 0 0 3 3h6z' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E">
+<script>
+  try { var th = localStorage.getItem('madbekot-theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Frank+Ruhl+Libre:wght@400;700&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@400;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f3f4f6; --panel: #ffffff; --text: #1f2937; --muted: #6b7280;
-    --border: #d1d5db; --accent: #2563eb; --accent-soft: #dbeafe;
+    --bg: #f5f4fa; --panel: #ffffff; --panel-2: #f8f7fc; --text: #1b1a2e; --muted: #6d6a85;
+    --border: #e7e4f0; --border-strong: #d2cde3; --accent: #5b4bff; --accent-2: #b14bff;
+    --accent-soft: #efedff; --accent-ink: #4434e6; --danger: #e5484d; --danger-soft: #fdecec;
+    --canvas: #ebe9f3; --dot: #d6d2e6; --ok: #12a66a;
+    --shadow-sm: 0 1px 2px rgba(27,26,46,.06), 0 1px 1px rgba(27,26,46,.04);
+    --shadow-md: 0 4px 14px rgba(27,26,46,.08), 0 1px 3px rgba(27,26,46,.06);
+    --shadow-lg: 0 24px 48px -12px rgba(27,26,46,.25), 0 6px 14px rgba(27,26,46,.08);
+    --glow: 0 8px 22px -6px rgba(91,75,255,.55);
+    --radius: 18px; --radius-sm: 11px;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #111827; --panel: #1f2937; --text: #f3f4f6; --muted: #9ca3af;
-      --border: #374151; --accent: #60a5fa; --accent-soft: #1e3a5f;
+      --bg: #0e0d16; --panel: #181724; --panel-2: #1f1d2e; --text: #edecf6; --muted: #9a97b2;
+      --border: #2a2840; --border-strong: #3a3754; --accent: #8576ff; --accent-2: #c77dff;
+      --accent-soft: #262150; --accent-ink: #b6adff; --danger: #ff6b70; --danger-soft: #3a1c22;
+      --canvas: #12111c; --dot: #25233a;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.4); --shadow-md: 0 6px 18px rgba(0,0,0,.35);
+      --shadow-lg: 0 28px 60px -12px rgba(0,0,0,.7); --glow: 0 8px 24px -6px rgba(133,118,255,.6);
+      color-scheme: dark;
     }
   }
+  :root[data-theme="dark"] {
+    --bg: #0e0d16; --panel: #181724; --panel-2: #1f1d2e; --text: #edecf6; --muted: #9a97b2;
+    --border: #2a2840; --border-strong: #3a3754; --accent: #8576ff; --accent-2: #c77dff;
+    --accent-soft: #262150; --accent-ink: #b6adff; --danger: #ff6b70; --danger-soft: #3a1c22;
+    --canvas: #12111c; --dot: #25233a;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.4); --shadow-md: 0 6px 18px rgba(0,0,0,.35);
+    --shadow-lg: 0 28px 60px -12px rgba(0,0,0,.7); --glow: 0 8px 24px -6px rgba(133,118,255,.6);
+    color-scheme: dark;
+  }
+
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: Heebo, Arial, sans-serif; }
-  header { padding: 14px 16px; background: var(--panel); border-bottom: 1px solid var(--border); display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-  header h1 { margin: 0; font-size: 20px; }
-  header .sub { color: var(--muted); font-size: 14px; }
-  header .spacer { flex: 1; }
-  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 7px 12px; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; padding: 9px 18px; }
-  button:hover { filter: brightness(0.97); }
-  main { display: grid; grid-template-columns: 380px 1fr; gap: 16px; padding: 16px; align-items: start; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-  .panel h2 { font-size: 16px; margin: 0 0 10px; }
-  label.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; font-size: 14px; }
-  input[type=number], select { width: 110px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; }
-  textarea { width: 100%; resize: vertical; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 15px; background: var(--panel); color: var(--text); }
-  #text { min-height: 220px; }
-  .hint { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 6px 0; }
-  .seg { display:flex; gap:4px; flex-wrap: wrap; }
-  .seg button.on { background: var(--accent-soft); border-color: var(--accent); }
-  details summary { cursor: pointer; font-weight: 700; font-size: 15px; }
-  .stats { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Heebo, Arial, sans-serif; font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  ::selection { background: var(--accent-soft); }
+
+  /* ---------- Top bar ---------- */
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 12px 24px; background: color-mix(in srgb, var(--panel) 82%, transparent); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--glow); flex: none; }
+  .logo svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+  .brand .sub { display: block; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+  .topbar .spacer { flex: 1; }
+  .sheetChip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--muted); background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  .sheetChip b { color: var(--text); font-weight: 700; }
+
+  /* ---------- Buttons ---------- */
+  button { font: inherit; font-weight: 500; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--panel); color: var(--text); transition: background .15s, border-color .15s, box-shadow .15s, transform .08s, color .15s; }
+  button:hover { background: var(--panel-2); border-color: var(--accent); color: var(--accent-ink); }
+  button:active { transform: scale(.97); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .dropzone:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 2px; }
+  button.primary { border: none; color: #fff; font-weight: 700; font-size: 15px; min-height: 42px; padding: 0 20px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--glow); }
+  button.primary:hover { color: #fff; filter: brightness(1.07); }
+  button.ghost { border-color: transparent; background: transparent; }
+  button.ghost:hover { background: var(--panel-2); border-color: var(--border); }
+  button.iconBtn { width: 40px; padding: 0; min-height: 40px; }
+  button.danger { color: var(--danger); }
+  button.danger:hover { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  .themeBtn .sun { display: none; }
+  :root[data-theme="dark"] .themeBtn .sun { display: block; } :root[data-theme="dark"] .themeBtn .moon { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .themeBtn .sun { display: block; } :root:not([data-theme="light"]) .themeBtn .moon { display: none; } }
+
+  /* ---------- Layout ---------- */
+  main { display: grid; grid-template-columns: 410px minmax(0, 1fr); gap: 24px; padding: 24px; align-items: start; max-width: 1600px; margin: 0 auto; }
+  .controls { position: sticky; top: 89px; max-height: calc(100vh - 113px); overflow-y: auto; padding: 2px 2px 8px 6px; margin: -2px -2px 0 -6px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  .controls::-webkit-scrollbar { width: 8px; } .controls::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+    .controls { position: static; max-height: none; overflow: visible; margin: 0; padding: 0; }
+    .topbar { padding: 10px 16px; } .sheetChip { display: none; }
+  }
+  @media (max-width: 560px) {
+    .brand .sub { display: none; } .brand h1 { font-size: 17px; white-space: nowrap; } .topbar { gap: 8px; }
+    .logo { width: 36px; height: 36px; } button.primary { padding: 0 14px; }
+    .canvas { padding: 0 12px 20px; border-radius: 18px; } .previewHead .tip { display: none; }
+  }
+
+  /* ---------- Cards ---------- */
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+  .panel h2 { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; margin: 0 0 14px; }
+  .step { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); flex: none; }
+  .hint { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 8px 0; }
   .hidden { display: none !important; }
+  .sectionLabel { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .02em; margin: 16px 0 8px; }
 
-  /* Excel */
-  .dropzone { border: 2px dashed var(--border); border-radius: 10px; padding: 18px; text-align: center; cursor: pointer; color: var(--muted); font-size: 14px; }
-  .dropzone.over, .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
-  .dropzone b { color: var(--text); font-size: 15px; }
-  .imgfile { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px; padding:8px 0; border-bottom:1px solid var(--border); }
-  .imgfile .nm { flex:1 1 100%; font-weight:500; display:flex; justify-content:space-between; }
-  .imgfile select { width:auto; }
-  .imgfile input[type=number] { width:52px; }
-  .imgfile .x { padding:0 8px; color:#dc2626; border:none; background:none; }
-  .thumbs { display:grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap:6px; margin:10px 0; }
-  .thumbs { max-height: 420px; overflow-y: auto; padding: 2px; }
-  .thumb { position:relative; aspect-ratio: 67/40; border:2px solid var(--border); border-radius:6px; background:#fff; cursor:pointer; overflow:hidden; }
-  .thumb img { width:100%; height:100%; object-fit:contain; opacity:.55; }
-  .thumb.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .thumb.on img { opacity:1; }
-  .thumb.on::before { content:"✓"; position:absolute; top:2px; right:2px; width:18px; height:18px; border-radius:50%; background: var(--accent); color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center; z-index:1; }
-  .thumb .del { position:absolute; top:2px; left:2px; width:20px; height:20px; padding:0; border-radius:50%; border:none; background:rgba(220,38,38,.9); color:#fff; font-size:12px; line-height:20px; display:none; z-index:1; }
-  .thumb:hover .del { display:block; }
-  @media (hover: none) { .thumb .del { display:block; } }
-  .libHead { display:flex; justify-content:space-between; align-items:baseline; margin-top:14px; }
-  .libHead h3 { margin:0; font-size:15px; }
-  .libBtns { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
-  .libBtns button { font-size:13px; padding:6px 10px; }
-  .libBtns button.rand { background: var(--accent-soft); border-color: var(--accent); font-weight:700; }
-  .label img.pic { width:100%; height:100%; display:block; }
-  .fileinfo { font-size: 14px; margin: 10px 0 0; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  /* ---------- Mode picker ---------- */
+  #modeSeg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { flex-direction: column; align-items: flex-start; gap: 4px; text-align: start; padding: 14px; min-height: 0; border-radius: 14px; border: 1.5px solid var(--border); background: var(--panel-2); }
+  .tile .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--border); color: var(--accent-ink); margin-bottom: 4px; }
+  .tile b { font-size: 14.5px; font-weight: 700; color: var(--text); }
+  .tile small { font-size: 12px; color: var(--muted); font-weight: 400; line-height: 1.4; }
+  .tile.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .tile.on .ic { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
+  .textModes { grid-column: 1 / -1; display: flex; padding: 4px; gap: 4px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 13px; }
+  .textModes button { flex: 1; border: none; background: transparent; min-height: 34px; padding: 0 8px; font-size: 13px; border-radius: 9px; color: var(--muted); }
+  .textModes button:hover { color: var(--text); background: var(--panel); }
+  .textModes button.on { background: var(--panel); color: var(--accent-ink); font-weight: 700; box-shadow: var(--shadow-md); }
+  .modeDivider { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .modeDivider::before, .modeDivider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
-  /* Designer */
-  #designerPanel { width: 100%; max-width: 820px; }
-  .dz-top { display:flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
-  .chip { font-size: 14px; padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); cursor: grab; user-select: none; }
-  .chip.free { background: transparent; border-style: dashed; }
-  .designerStage { display:flex; justify-content:center; padding: 14px; background: repeating-conic-gradient(var(--bg) 0 25%, transparent 0 50%) 0 0 / 16px 16px; border-radius: 10px; }
-  #designer { position: relative; background: #fff; color: #000; box-shadow: 0 2px 10px rgba(0,0,0,.2); border-radius: 4px; overflow: hidden; touch-action: none; }
-  #designer.over { outline: 3px dashed var(--accent); }
-  .dbox { position: absolute; display:flex; flex-direction: column; justify-content: center; cursor: move; white-space: pre-wrap; word-break: break-word; line-height: 1.2; outline: 1px dashed #b8c2d0; user-select: none; overflow: hidden; }
-  .dbox.sel { outline: 2px solid #2563eb; background: rgba(37,99,235,.06); overflow: visible; }
-  .dbox .handle { display:none; position:absolute; width: 14px; height: 14px; left: -7px; bottom: -7px; background: #2563eb; border: 2px solid #fff; border-radius: 50%; cursor: nesw-resize; }
-  .dbox.sel .handle { display:block; }
-  .props { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
-  .props-grid { display:flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 14px; }
-  .props-grid > label { display:flex; align-items:center; gap:6px; }
-  .props textarea { min-height: 54px; }
-  .rowNav { display:flex; align-items:center; gap:8px; font-size: 14px; color: var(--muted); }
+  /* ---------- Form controls ---------- */
+  .fields { margin-top: 6px; }
+  label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 11px 0; font-size: 14px; font-weight: 500; }
+  label.row + label.row, .fields > label.row:not(:first-child) { border-top: 1px solid var(--border); }
+  input[type=number], select { width: 104px; height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel-2); color: var(--text); font: inherit; font-size: 14px; font-weight: 500; transition: border-color .15s, box-shadow .15s; }
+  input[type=number] { text-align: center; }
+  input[type=number]:hover, select:hover { border-color: var(--accent); }
+  input[type=number]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  select { appearance: none; -webkit-appearance: none; width: 160px; padding-inline-end: 32px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a86a3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 11px center; }
+  input[type=checkbox] { appearance: none; -webkit-appearance: none; position: relative; width: 40px; height: 23px; flex: none; margin: 0; border-radius: 999px; background: var(--border-strong); cursor: pointer; transition: background .2s; }
+  input[type=checkbox]::before { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s cubic-bezier(.3,1.4,.6,1); }
+  input[type=checkbox]:checked { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  input[type=checkbox]:checked::before { transform: translateX(-17px); }
+  [dir=ltr] input[type=checkbox]:checked::before { transform: translateX(17px); }
+  textarea { width: 100%; resize: vertical; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 12px; font: inherit; font-size: 15px; line-height: 1.6; background: var(--panel-2); color: var(--text); transition: border-color .15s, box-shadow .15s; }
+  #text { min-height: 220px; margin-top: 14px; }
+  .btnRow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
-  /* Preview */
-  #previewWrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-  #sheets { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-  .pageLabel { color: var(--muted); font-size: 13px; margin-bottom: -10px; }
+  details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary .chev { margin-inline-start: auto; transition: transform .2s; color: var(--muted); }
+  details[open] > summary .chev { transform: rotate(180deg); }
+  details[open] > summary { margin-bottom: 10px; }
+  .callout { display: flex; gap: 10px; background: var(--accent-soft); color: var(--text); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.6; margin: 10px 0; }
+  .callout svg { color: var(--accent-ink); margin-top: 2px; }
+  .subhead { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 0 0; }
+
+  /* ---------- Drop zones ---------- */
+  .dropzone { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 2px dashed var(--border-strong); border-radius: 16px; padding: 22px 16px; text-align: center; cursor: pointer; color: var(--muted); font-size: 13px; background: var(--panel-2); transition: border-color .2s, background .2s, transform .2s; margin-top: 14px; }
+  .dropzone .dzIc { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--border); color: var(--accent-ink); box-shadow: var(--shadow-sm); transition: transform .2s; }
+  .dropzone .dzIc svg { width: 22px; height: 22px; }
+  .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .dropzone:hover .dzIc, .dropzone.over .dzIc { transform: translateY(-3px); }
+  .dropzone.over { transform: scale(1.01); }
+  .dropzone b { color: var(--text); font-size: 15px; font-weight: 700; }
+  .fileinfo { font-size: 14px; margin: 12px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; }
+  .imgfile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; padding: 12px; margin-top: 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; }
+  .imgfile .nm { flex: 1 1 100%; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .imgfile select { width: auto; height: 32px; font-size: 13px; }
+  .imgfile input[type=number] { width: 54px; height: 32px; }
+  .imgfile .x { min-height: 28px; width: 28px; padding: 0; color: var(--muted); border: none; background: none; }
+  .imgfile .x:hover { color: var(--danger); background: var(--danger-soft); }
+
+  /* ---------- Library ---------- */
+  .libHead { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .libHead h3 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  #libCount { margin: 0; font-size: 12px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; }
+  #libCount:empty { display: none; }
+  .libBtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .libBtns button { font-size: 13px; min-height: 34px; padding: 0 12px; }
+  .libBtns button.rand { flex: 1 1 100%; min-height: 44px; font-size: 15px; font-weight: 700; color: #fff; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--glow); }
+  .libBtns button.rand:hover { color: #fff; filter: brightness(1.07); }
+  .libBtns button.rand:active svg { transform: rotate(90deg); }
+  .libBtns button.rand svg { transition: transform .3s; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 10px 0; max-height: 440px; overflow-y: auto; padding: 4px; scrollbar-width: thin; }
+  .thumb { position: relative; aspect-ratio: 67/40; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; overflow: hidden; transition: transform .15s, box-shadow .15s, border-color .15s; }
+  .thumb:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; opacity: .4; filter: grayscale(.6); transition: opacity .15s, filter .15s; }
+  .thumb.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .thumb.on img { opacity: 1; filter: none; }
+  .thumb.on::before { content: ""; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; z-index: 1; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 11px no-repeat; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .thumb .del { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%; border: none; background: var(--danger); color: #fff; font-size: 11px; display: none; z-index: 1; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .thumb .del:hover { color: #fff; filter: brightness(1.1); }
+  .thumb:hover .del { display: inline-flex; }
+  @media (hover: none) { .thumb .del { display: inline-flex; } }
+  .label img.pic { width: 100%; height: 100%; display: block; }
+
+  /* ---------- Preview canvas ---------- */
+  #previewWrap { display: flex; flex-direction: column; align-items: stretch; gap: 20px; min-width: 0; }
+  .canvas { position: relative; border-radius: 24px; border: 1px solid var(--border); background-color: var(--canvas); background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px); background-size: 18px 18px; padding: 0 24px 32px; }
+  .previewHead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 18px 0; }
+  .previewHead h2 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .stats { font-size: 13px; font-weight: 600; color: var(--accent-ink); background: var(--panel); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; box-shadow: var(--shadow-sm); }
+  .previewHead .tip { margin-inline-start: auto; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  #sheets { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .pageLabel { color: var(--muted); font-size: 12px; font-weight: 600; background: var(--panel); border: 1px solid var(--border); padding: 3px 12px; border-radius: 999px; margin-bottom: -8px; }
   .scaler { position: relative; }
-  .sheet { position: absolute; top: 0; right: 0; width: 210mm; height: 297mm; background: #fff; color: #000; box-shadow: 0 2px 12px rgba(0,0,0,.18); transform-origin: top right; overflow: hidden; }
+  .sheet { position: absolute; top: 0; right: 0; width: 210mm; height: 297mm; background: #fff; color: #000; box-shadow: var(--shadow-lg); border-radius: 2px; transform-origin: top right; overflow: hidden; }
   .label { position: absolute; display: flex; flex-direction: column; justify-content: center; overflow: hidden; line-height: 1.2; white-space: pre-wrap; word-break: break-word; }
   .label .inner { width: 100%; }
-  .label .fbox { position: absolute; display:flex; flex-direction: column; justify-content: center; overflow: hidden; line-height: 1.2; white-space: pre-wrap; word-break: break-word; }
-  .screen .label { outline: 1px dashed #c7cdd6; outline-offset: -0.5px; cursor: pointer; }
-  .screen .label:hover { outline: 2px solid var(--accent); }
-  .screen .label.used { background: repeating-linear-gradient(45deg, #f1f1f1, #f1f1f1 6px, #e4e4e4 6px, #e4e4e4 12px); }
-  .screen .label.used::after { content: "בשימוש"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#9a9a9a; font-size: 12pt; font-family: Heebo, sans-serif; }
+  .label .fbox { position: absolute; display: flex; flex-direction: column; justify-content: center; overflow: hidden; line-height: 1.2; white-space: pre-wrap; word-break: break-word; }
+  .screen .label { outline: 1px dashed #d3d0e0; outline-offset: -0.5px; cursor: pointer; border-radius: 1.5mm; transition: background .15s; }
+  .screen .label:hover { outline: 2px solid #5b4bff; background: rgba(91,75,255,.04); }
+  .screen .label.used { background: repeating-linear-gradient(45deg, #f4f3f8, #f4f3f8 6px, #e9e7f1 6px, #e9e7f1 12px); }
+  .screen .label.used::after { content: "בשימוש"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #a19db5; font-size: 11pt; font-weight: 600; font-family: Heebo, sans-serif; }
   .borders .label { outline: 0.2mm solid #999 !important; }
+
+  /* ---------- Designer ---------- */
+  #designerPanel { width: 100%; margin-bottom: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); cursor: grab; user-select: none; transition: transform .12s, box-shadow .12s; }
+  .chip::before { content: "⋮⋮"; font-size: 10px; letter-spacing: -2px; opacity: .55; }
+  .chip:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .chip:active { cursor: grabbing; }
+  .chip.free { background: transparent; border-style: dashed; color: var(--muted); }
+  .chip.free::before { content: none; }
+  .designerStage { display: flex; justify-content: center; padding: 28px 16px; border-radius: 16px; background-color: var(--canvas); background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px); background-size: 16px 16px; border: 1px solid var(--border); }
+  #designer { position: relative; background: #fff; color: #000; box-shadow: var(--shadow-lg); border-radius: 10px; overflow: hidden; touch-action: none; }
+  #designer.over { outline: 3px dashed var(--accent); outline-offset: 4px; }
+  .dbox { position: absolute; display: flex; flex-direction: column; justify-content: center; cursor: move; white-space: pre-wrap; word-break: break-word; line-height: 1.2; outline: 1px dashed #c4bfd8; user-select: none; overflow: hidden; border-radius: 4px; }
+  .dbox:hover { outline-color: #5b4bff; }
+  .dbox.sel { outline: 2px solid #5b4bff; background: rgba(91,75,255,.06); overflow: visible; }
+  .dbox .handle { display: none; position: absolute; width: 14px; height: 14px; left: -7px; bottom: -7px; background: #5b4bff; border: 2px solid #fff; border-radius: 50%; cursor: nesw-resize; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .dbox.sel .handle { display: block; }
+  .designerBar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 8px; }
+  .rowNav { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .rowNav button { width: 36px; padding: 0; }
+  .props { margin-top: 16px; padding: 16px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; }
+  .props-grid { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 14px; font-weight: 500; }
+  .props-grid > label { display: flex; align-items: center; gap: 8px; }
+  .props-grid .sep { width: 1px; height: 24px; background: var(--border-strong); }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--panel); border: 1px solid var(--border); border-radius: 11px; }
+  .seg button { border: none; background: transparent; min-height: 30px; padding: 0 10px; font-size: 13px; border-radius: 8px; }
+  .seg button.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+  .props textarea { min-height: 60px; background: var(--panel); }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
 
   @page { size: A4 portrait; margin: 0; }
   @media print {
     body { background: #fff; }
-    header, .controls, .pageLabel, #designerPanel { display: none !important; }
-    main { display: block; padding: 0; }
+    .topbar, .controls, .pageLabel, #designerPanel, .previewHead { display: none !important; }
+    main { display: block; padding: 0; margin: 0; max-width: none; }
+    .canvas { background: none; border: none; padding: 0; border-radius: 0; }
     #previewWrap, #sheets { display: block; gap: 0; }
     .scaler { width: auto !important; height: auto !important; position: static; }
-    .sheet { position: relative; transform: none !important; box-shadow: none; page-break-after: always; break-after: page; }
+    .sheet { position: relative; transform: none !important; box-shadow: none; border-radius: 0; page-break-after: always; break-after: page; }
     .scaler:last-child .sheet { page-break-after: auto; break-after: auto; }
-    .screen .label { outline: none; }
+    .screen .label { outline: none; background: none; border-radius: 0; }
     .screen .label.used { background: none; }
     .screen .label.used::after { content: none; }
     .borders .label { outline: 0.2mm solid #999 !important; }
@@ -120,23 +253,39 @@
 </style>
 </head>
 <body>
-<header>
-  <h1>הדפסת מדבקות</h1>
-  <span class="sub">דף A4 · 21 מדבקות (3×7) · 67×40 מ״מ</span>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/></svg></div>
+    <div><h1>סטודיו מדבקות</h1><span class="sub">עיצוב והדפסה על דפי מדבקות</span></div>
+  </div>
   <span class="spacer"></span>
-  <button class="primary" id="printBtn">🖨️ הדפסה</button>
+  <span class="sheetChip"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 9h16M4 15h16M9.3 2v20M14.7 2v20"/></svg> A4 · <b>21</b> מדבקות · 67×40 מ״מ</span>
+  <button class="iconBtn ghost themeBtn" id="themeBtn" title="מצב בהיר / כהה" aria-label="מצב בהיר או כהה">
+    <svg class="i moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <svg class="i sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+  <button class="primary" id="printBtn"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>הדפסה</button>
 </header>
 
 <main>
   <div class="controls">
     <section class="panel">
-      <h2>מה מדפיסים?</h2>
-      <div class="seg" id="modeSeg" style="margin-bottom:10px">
-        <button data-mode="excel">📊 מקובץ אקסל</button>
-        <button data-mode="images">🖼️ תמונות</button>
-        <button data-mode="lines">שורה = מדבקה</button>
-        <button data-mode="blocks">שורה ריקה מפרידה</button>
-        <button data-mode="same">אותו טקסט לכולן</button>
+      <h2><span class="step">1</span>מה מדפיסים?</h2>
+      <div id="modeSeg">
+        <button class="tile" data-mode="images">
+          <span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
+          <b>תמונות</b><small>חיתוך אוטומטי ומאגר מדבקות</small>
+        </button>
+        <button class="tile" data-mode="excel">
+          <span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>
+          <b>קובץ אקסל</b><small>מדבקה לכל שורה, בעיצוב שלכם</small>
+        </button>
+        <div class="modeDivider">או טקסט חופשי</div>
+        <div class="textModes">
+          <button data-mode="lines">שורה = מדבקה</button>
+          <button data-mode="blocks">מרובה שורות</button>
+          <button data-mode="same">אותו טקסט לכולן</button>
+        </div>
       </div>
 
       <div id="textBox">
@@ -145,8 +294,9 @@
       </div>
 
       <div id="excelBox" class="hidden">
-        <div class="dropzone" id="drop">
-          <b>גררו לכאן קובץ אקסל</b><br>או לחצו לבחירה (xlsx, xls, csv)
+        <div class="dropzone" id="drop" tabindex="0">
+          <span class="dzIc"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l3 4M11 13l-3 4M14 17h3"/></svg></span>
+          <b>גררו לכאן קובץ אקסל</b>או לחצו לבחירה · xlsx, xls, csv
           <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.ods,.csv" hidden>
         </div>
         <div class="fileinfo hidden" id="fileInfo">
@@ -157,59 +307,67 @@
       </div>
 
       <div id="imagesBox" class="hidden">
-        <div class="dropzone" id="imgDrop">
-          <b>גררו לכאן תמונות</b><br>או לחצו לבחירה. אפשר תמונה בודדת או דף עם כמה מדבקות, והן ייחתכו אוטומטית
+        <div class="dropzone" id="imgDrop" tabindex="0">
+          <span class="dzIc"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></span>
+          <b>גררו לכאן תמונות</b>או לחצו לבחירה · אפשר דף שלם של מדבקות, והוא ייחתך אוטומטית
           <input type="file" id="imgFile" accept="image/*" multiple hidden>
         </div>
         <div id="imgFiles"></div>
-        <div class="libHead"><h3>📚 המאגר שלי</h3><span class="hint" id="libCount"></span></div>
+        <div class="libHead">
+          <h3><svg class="i" viewBox="0 0 24 24"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></svg>המאגר שלי</h3>
+          <span class="hint" id="libCount"></span>
+        </div>
         <div class="libBtns">
-          <button class="rand" id="randBtn">🎲 דף אקראי מהמאגר</button>
+          <button class="rand" id="randBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="16" cy="8" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8" cy="16" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/></svg>דף אקראי מהמאגר</button>
           <button id="selAll">בחירת הכל</button>
           <button id="selNone">ניקוי הבחירה</button>
         </div>
-        <div class="hint" id="libHint">כל תמונה שמעלים נשמרת כאן אוטומטית. לחיצה על מדבקה מוסיפה אותה להדפסה או מוציאה ממנה. ✕ מוחק אותה מהמאגר.</div>
+        <div class="hint" id="libHint"></div>
         <div class="thumbs" id="thumbs"></div>
         <div class="libBtns">
-          <button id="exportLib" title="שמירת כל המאגר לקובץ במחשב">💾 גיבוי המאגר לקובץ</button>
-          <button id="importLib" title="טעינת מאגר מקובץ גיבוי (גם במחשב אחר)">📂 שחזור מגיבוי</button>
+          <button id="exportLib" title="שמירת כל המאגר לקובץ במחשב"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>גיבוי לקובץ</button>
+          <button id="importLib" title="טעינת מאגר מקובץ גיבוי (גם במחשב אחר)"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>שחזור מגיבוי</button>
           <input type="file" id="importFile" accept=".json,application/json" hidden>
         </div>
-        <label class="row">התאמת התמונה למדבקה
-          <select id="imgFit" style="width:150px">
-            <option value="contain">כל התמונה (בלי חיתוך)</option>
-            <option value="cover">מילוי מלא (חיתוך קצוות)</option>
-            <option value="fill">מתיחה למדבקה</option>
-          </select>
-        </label>
-        <label class="row">שוליים סביב התמונה (מ״מ) <input type="number" id="imgPad" min="0" max="10" step="0.5" value="1"></label>
-        <label class="row">למלא את כל הדף (שכפול חוזר) <input type="checkbox" id="fillPage"></label>
+        <div class="fields">
+          <label class="row">התאמת התמונה
+            <select id="imgFit">
+              <option value="contain">כל התמונה</option>
+              <option value="cover">מילוי (חיתוך קצוות)</option>
+              <option value="fill">מתיחה</option>
+            </select>
+          </label>
+          <label class="row">שוליים סביב התמונה (מ״מ) <input type="number" id="imgPad" min="0" max="10" step="0.5" value="1"></label>
+          <label class="row">למלא את כל הדף בשכפול <input type="checkbox" id="fillPage"></label>
+        </div>
       </div>
 
-      <label class="row">עותקים מכל מדבקה <input type="number" id="copies" min="1" max="100" value="1"></label>
-      <label class="row">להתחיל ממדבקה מספר <input type="number" id="start" min="1" max="21" value="1"></label>
-      <p class="hint">אפשר גם ללחוץ על מדבקה בתצוגה כדי להתחיל ממנה (לדף שחלק מהמדבקות בו כבר נוצלו).</p>
-      <div class="stats" id="stats"></div>
-      <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap" id="textBtns">
-        <button id="numberBtn">מספור 1–21</button>
-        <button id="clearBtn">ניקוי</button>
+      <div class="fields" style="margin-top:8px">
+        <label class="row">עותקים מכל מדבקה <input type="number" id="copies" min="1" max="100" value="1"></label>
+        <label class="row">להתחיל ממדבקה מספר <input type="number" id="start" min="1" max="21" value="1"></label>
+      </div>
+      <div class="btnRow" id="textBtns">
+        <button id="numberBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>מספור 1–21</button>
+        <button id="clearBtn" class="danger"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>ניקוי</button>
       </div>
     </section>
 
     <section class="panel">
-      <h2>עיצוב</h2>
-      <label class="row">גופן
-        <select id="font">
-          <option value="Heebo, Arial, sans-serif">Heebo</option>
-          <option value="Rubik, Arial, sans-serif">Rubik</option>
-          <option value="'Frank Ruhl Libre', David, serif">פרנק רוהל</option>
-          <option value="Arial, sans-serif">Arial</option>
-          <option value="David, 'Times New Roman', serif">David</option>
-        </select>
-      </label>
-      <label class="row">הקטנה אוטומטית כשהטקסט ארוך <input type="checkbox" id="autofit" checked></label>
-      <div id="textStyle">
-        <label class="row">גודל גופן (pt) <input type="number" id="size" min="6" max="72" value="16"></label>
+      <h2><span class="step">2</span>עיצוב</h2>
+      <div class="fields">
+        <label class="row">גופן
+          <select id="font">
+            <option value="Heebo, Arial, sans-serif">Heebo</option>
+            <option value="Rubik, Arial, sans-serif">Rubik</option>
+            <option value="'Frank Ruhl Libre', David, serif">פרנק רוהל</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="David, 'Times New Roman', serif">David</option>
+          </select>
+        </label>
+        <label class="row">הקטנה אוטומטית של טקסט ארוך <input type="checkbox" id="autofit" checked></label>
+      </div>
+      <div id="textStyle" class="fields">
+        <label class="row" style="border-top:1px solid var(--border)">גודל גופן (pt) <input type="number" id="size" min="6" max="72" value="16"></label>
         <label class="row">מודגש <input type="checkbox" id="bold"></label>
         <label class="row">יישור
           <select id="align">
@@ -224,61 +382,74 @@
 
     <section class="panel">
       <details>
-        <summary>כיול הדפסה ומידות הדף</summary>
-        <p class="hint">הדפיסו קודם על דף רגיל עם "מסגרות", הניחו אותו מעל דף המדבקות מול האור, ותקנו את ההזזה. בחלון ההדפסה יש לבחור <b>קנה מידה 100% / גודל בפועל</b> ושוליים <b>ללא</b>.</p>
-        <label class="row">הדפסת מסגרות (לבדיקה) <input type="checkbox" id="borders"></label>
-        <label class="row">הזזה אופקית (מ״מ, + = ימינה) <input type="number" id="offX" step="0.5" value="0"></label>
-        <label class="row">הזזה אנכית (מ״מ, + = למטה) <input type="number" id="offY" step="0.5" value="0"></label>
-        <hr style="border:none;border-top:1px solid var(--border)">
-        <label class="row">עמודות <input type="number" id="cols" min="1" max="10" value="3"></label>
-        <label class="row">שורות <input type="number" id="rows" min="1" max="20" value="7"></label>
-        <label class="row">רוחב מדבקה (מ״מ) <input type="number" id="w" step="0.1" value="67"></label>
-        <label class="row">גובה מדבקה (מ״מ) <input type="number" id="h" step="0.1" value="40"></label>
-        <label class="row">שוליים עליונים (מ״מ) <input type="number" id="top" step="0.1" value="10"></label>
-        <label class="row">שוליים צידיים משמאל (מ״מ) <input type="number" id="left" step="0.1" value="6"></label>
-        <label class="row">רווח בין עמודות (מ״מ) <input type="number" id="gapX" step="0.1" value="0"></label>
-        <label class="row">רווח בין שורות (מ״מ) <input type="number" id="gapY" step="0.1" value="0"></label>
-        <button id="resetBtn">איפוס להגדרות ברירת מחדל</button>
+        <summary><span class="step">3</span>כיול הדפסה ומידות<svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="callout"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div>הדפיסו קודם על דף רגיל עם "מסגרות", הניחו אותו על דף המדבקות מול האור ותקנו את ההזזה. בחלון ההדפסה: <b>קנה מידה 100%</b> ו<b>שוליים: ללא</b>.</div></div>
+        <div class="fields">
+          <label class="row">הדפסת מסגרות (לבדיקה) <input type="checkbox" id="borders"></label>
+          <label class="row">הזזה אופקית (מ״מ, + ימינה) <input type="number" id="offX" step="0.5" value="0"></label>
+          <label class="row">הזזה אנכית (מ״מ, + למטה) <input type="number" id="offY" step="0.5" value="0"></label>
+        </div>
+        <div class="subhead">מידות הדף</div>
+        <div class="fields">
+          <label class="row">עמודות <input type="number" id="cols" min="1" max="10" value="3"></label>
+          <label class="row">שורות <input type="number" id="rows" min="1" max="20" value="7"></label>
+          <label class="row">רוחב מדבקה (מ״מ) <input type="number" id="w" step="0.1" value="67"></label>
+          <label class="row">גובה מדבקה (מ״מ) <input type="number" id="h" step="0.1" value="40"></label>
+          <label class="row">שוליים עליונים (מ״מ) <input type="number" id="top" step="0.1" value="10"></label>
+          <label class="row">שוליים צידיים משמאל (מ״מ) <input type="number" id="left" step="0.1" value="6"></label>
+          <label class="row">רווח בין עמודות (מ״מ) <input type="number" id="gapX" step="0.1" value="0"></label>
+          <label class="row">רווח בין שורות (מ״מ) <input type="number" id="gapY" step="0.1" value="0"></label>
+        </div>
+        <div class="btnRow"><button id="resetBtn">איפוס לברירת המחדל</button></div>
       </details>
     </section>
   </div>
 
   <div id="previewWrap">
     <section class="panel hidden" id="designerPanel">
-      <h2>עיצוב המדבקה</h2>
-      <div class="hint">גררו עמודה אל המדבקה (או לחצו עליה). את התיבות אפשר להזיז, ולשנות את גודלן מהעיגול הכחול שבפינה.</div>
+      <h2><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>עיצוב המדבקה</h2>
+      <div class="hint" style="margin-top:-6px">גררו עמודה אל המדבקה או לחצו עליה. אפשר להזיז את התיבות ולשנות את גודלן מהעיגול שבפינה. חיצי המקלדת מזיזים בדיוק.</div>
       <div class="chips" id="chips"></div>
       <div class="designerStage"><div id="designer"></div></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; flex-wrap:wrap; gap:8px">
+      <div class="designerBar">
         <div class="rowNav">
-          <button id="prevRow" title="השורה הקודמת">▶</button>
+          <button id="prevRow" title="השורה הקודמת"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
           <span id="rowLabel"></span>
-          <button id="nextRow" title="השורה הבאה">◀</button>
+          <button id="nextRow" title="השורה הבאה"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
         </div>
-        <div style="display:flex; gap:6px">
-          <button id="autoLayout">סידור אוטומטי</button>
-          <button id="clearDesign">ניקוי המדבקה</button>
+        <div style="display:flex; gap:8px">
+          <button id="autoLayout"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>סידור אוטומטי</button>
+          <button id="clearDesign" class="danger">ניקוי</button>
         </div>
       </div>
 
       <div class="props hidden" id="props">
         <div class="props-grid">
-          <label>גודל (pt) <input type="number" id="pSize" min="5" max="72" step="0.5" style="width:70px"></label>
-          <label><input type="checkbox" id="pBold"> מודגש</label>
+          <label>גודל <input type="number" id="pSize" min="5" max="72" step="0.5" style="width:72px"></label>
+          <label>מודגש <input type="checkbox" id="pBold"></label>
+          <span class="sep"></span>
           <span class="seg" id="pAlign">
-            <button data-a="right" title="יישור לימין">⇥ ימין</button>
+            <button data-a="right" title="יישור לימין">ימין</button>
             <button data-a="center" title="מרכז">מרכז</button>
-            <button data-a="left" title="יישור לשמאל">שמאל ⇤</button>
+            <button data-a="left" title="יישור לשמאל">שמאל</button>
           </span>
-          <button id="pCenter" title="למרכז המדבקה לרוחב">↔ מרכוז במדבקה</button>
-          <button id="pFull" title="מתיחה לכל רוחב המדבקה">⟷ כל הרוחב</button>
-          <button id="pDelete" style="color:#dc2626">🗑 מחיקה</button>
+          <span class="sep"></span>
+          <button id="pCenter" title="למרכז המדבקה לרוחב">מרכוז</button>
+          <button id="pFull" title="מתיחה לכל רוחב המדבקה">כל הרוחב</button>
+          <button id="pDelete" class="danger" title="מחיקת התיבה"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
         </div>
-        <div class="hint" style="margin-top:10px">תוכן התיבה (אפשר להוסיף טקסט קבוע לפני ואחרי השדה, למשל: כיתה «כיתה»):</div>
+        <div class="hint" style="margin-top:12px">תוכן התיבה. אפשר להוסיף טקסט קבוע לפני ואחרי השדה, למשל: כיתה «כיתה»</div>
         <textarea id="pText"></textarea>
       </div>
     </section>
-    <div id="sheets"></div>
+    <div class="canvas">
+      <div class="previewHead">
+        <h2><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>תצוגה מקדימה</h2>
+        <span class="stats" id="stats"></span>
+        <span class="tip"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M9 9h.01M15 9h.01"/><path d="m9 15 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>לחיצה על מדבקה תתחיל ממנה</span>
+      </div>
+      <div id="sheets"></div>
+    </div>
   </div>
 </main>
 
@@ -410,7 +581,7 @@
     const list = items();
     const total = list.length;
     const pages = Math.max(1, Math.ceil((total + start - 1) / perPage));
-    const availW = Math.min($('previewWrap').clientWidth || 800, 820);
+    const availW = Math.min($('sheets').clientWidth || 800, 860);
     const pxPerMm = 96 / 25.4;
     const scale = Math.min(1, (availW - 4) / (210 * pxPerMm));
     const ex = S.mode === 'excel';
@@ -419,8 +590,8 @@
     for (let p = 0; p < pages; p++) {
       const lbl = document.createElement('div');
       lbl.className = 'pageLabel';
-      lbl.textContent = pages > 1 ? `עמוד ${p + 1} מתוך ${pages}` : 'תצוגה מקדימה';
-      wrap.appendChild(lbl);
+      lbl.textContent = `עמוד ${p + 1} מתוך ${pages}`;
+      if (pages > 1) wrap.appendChild(lbl);
       const scaler = document.createElement('div');
       scaler.className = 'scaler';
       scaler.style.width = (210 * pxPerMm * scale) + 'px';
@@ -1005,6 +1176,13 @@
     S.mode = b.dataset.mode; loadToUI(); save(); render(); if (S.mode === 'excel' && rows.length) renderDesigner();
   }));
   $('printBtn').addEventListener('click', () => window.print());
+  $('themeBtn').addEventListener('click', () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('madbekot-theme', root.dataset.theme); } catch (e) {}
+  });
+  ['drop', 'imgDrop'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(id).click(); } }));
   $('clearBtn').addEventListener('click', () => { S.text = ''; S.start = 1; loadToUI(); save(); render(); });
   $('numberBtn').addEventListener('click', () => {
     S.mode = 'lines';
