@@ -336,7 +336,7 @@
         <div class="libBtns">
           <button id="exportLib" title="שמירת כל המאגר לקובץ במחשב"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>גיבוי לקובץ</button>
           <button id="importLib" title="טעינת מאגר מקובץ גיבוי (גם במחשב אחר)"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>שחזור מגיבוי</button>
-          <button id="clearLib" class="danger" title="מחיקת כל המדבקות מהמאגר"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>מחיקת הכל</button>
+          <button id="clearLib" class="danger" title="מחיקת המדבקות המסומנות ב-✓ מהמאגר"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>מחיקת המסומנים</button>
           <input type="file" id="importFile" accept=".json,application/json" hidden>
         </div>
         <div class="fields">
@@ -1013,10 +1013,14 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
   $('clearLib').addEventListener('click', async () => {
-    if (!lib.length) { alert('המאגר כבר ריק.'); return; }
-    if (!confirm(`למחוק את כל ${lib.length} המדבקות מהמאגר?\nלא ניתן לבטל את הפעולה. מומלץ לשמור קודם גיבוי לקובץ.`)) return;
-    await removeFromLib(lib.map(x => x.id));
-    imgFiles = []; renderImgFiles(); renderLib(); render();
+    const ids = [...new Set(S.sel)].filter(id => libMap.has(id));
+    if (!ids.length) { alert('לא סומנו מדבקות. לחצו על מדבקות במאגר כדי לסמן אותן ב-✓.'); return; }
+    if (!confirm(`למחוק ${ids.length === 1 ? 'מדבקה מסומנת אחת' : ids.length + ' מדבקות מסומנות'} מהמאגר?\nלא ניתן לבטל את הפעולה.`)) return;
+    await removeFromLib(ids);
+    const gone = new Set(ids);
+    imgFiles.forEach(f => { f.ids = (f.ids || []).filter(id => !gone.has(id)); });
+    imgFiles = imgFiles.filter(f => f.ids.length);
+    renderImgFiles(); renderLib(); render();
   });
   $('importLib').addEventListener('click', () => $('importFile').click());
   $('importFile').addEventListener('change', e => {
